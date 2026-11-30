@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = "4.1";
+  const VERSION = "4.2";
   const UPDATED = "2026年11月30日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
@@ -389,6 +389,8 @@
   if (!window.HEAN_ASSETS.scenes) window.HEAN_ASSETS.scenes = {};
   if (!("map" in window.HEAN_ASSETS.scenes)) window.HEAN_ASSETS.scenes.map = null;
   let path = null;
+  let pathStall = 0;
+  let pathReroutes = 0;
   let time = 0;
   let currentId = null;
   let pendingBest = null;
@@ -434,7 +436,8 @@
       byRole: { consumer: emptyRole(), agent: emptyRole(), broker: emptyRole() },
       tutorialDone: false,
       avatarPublic: false,
-      avatarNick: ""
+      avatarNick: "",
+      boardOptIn: false
     };
   }
 
@@ -465,6 +468,7 @@
       base.tutorialDone = !!data.tutorialDone;
       base.avatarPublic = data.avatarPublic === true;
       base.avatarNick = typeof data.avatarNick === "string" ? data.avatarNick.slice(0, 12) : "";
+      base.boardOptIn = data.boardOptIn === true;
       base.saveVersion = SAVE_VERSION;
       ["consumer", "agent", "broker"].forEach(function (r) {
         const bag = base.byRole[r];
@@ -997,6 +1001,28 @@
         const beforeY = player.y;
         tryMove((player.aimX || 0) * player.vel * dt, (player.aimY || 0) * player.vel * dt);
         const moved = Math.hypot(player.x - beforeX, player.y - beforeY);
+        if (path && path.length && !usingJoy && !keys.size) {
+          if (moved > 0.8) {
+            pathStall = 0;
+            pathReroutes = 0;
+          } else {
+            pathStall += dt;
+            if (pathStall > 0.45) {
+              pathStall = 0;
+              pathReroutes += 1;
+              const goal = path[path.length - 1];
+              if (pathReroutes > 3) {
+                path = null;
+                showToast("這條路被樹或房子擋住。換一個靠近的點再走。");
+              } else {
+                const again = findPath(player.x, player.y, goal.x, goal.y);
+                path = again && again.length ? again : null;
+              }
+            }
+          }
+        } else if (!path || !path.length) {
+          pathStall = 0;
+        }
         player.moving = moved > 0.2;
         if (player.moving) {
           player.travel += moved;
@@ -2835,6 +2861,8 @@
   }
 
   function guideTo(name) {
+    pathStall = 0;
+    pathReroutes = 0;
     const zone = ZONES.find(function (item) { return item.name === name; });
     if (zone) {
       if (levelOf() < zone.level) {
@@ -3588,14 +3616,16 @@
     if (building.card === "hall") return openDispute();
     if (building.card === "labor") return openLabor();
     const copy = {
-      center: ["鎮民中心布告", "保單放在找得到的地方。受益人要自己向公司辦變更，家裡的事情不會自動改欄位。這裡不代辦、也不留電話。"],
+      center: ["鎮民中心布告", "保單放在找得到的地方。受益人要自己向公司辦變更，家裡的事情不會自動改欄位。這裡不代辦、也不留電話。人口只分遊戲裡的三種身分。"],
       shop: ["超商櫃台", "收據先留著。依實際花費補償的契約，還要對得上條款裡的費用和上限，不是花多少領多少。"],
       zhou: ["周家", "家裡如果只有住宅火災保險，淹水不會自動算進去。有沒有颱風或洪水的約定，要看那張條款。"],
       wu: ["吳家", "要保時問到的病和正在吃的藥，要照實寫。時間久了，也不代表當初沒寫的事就不算數。"],
       office: ["事務所櫃台", "這裡談的是委託範圍和報酬怎麼算。你現在這個身分先把條款爭議帶到壽險街或產險街。經紀人收不收費，要在做事之前講清楚。"]
     };
     const item = copy[building.card] || ["說明", "這裡是小鎮自己的說明，不是哪一家公司的服務。"];
-    fillFacility(item[0], [para(item[1]), para("實際是否給付，以保單條款為準。")]);
+    const nodes = [para(item[1]), para("實際是否給付，以保單條款為準。")];
+    if (building.card === "center") nodes.push(button("看人口統計", "primary", openCensus));
+    fillFacility(item[0], nodes);
   }
 
   function openLabor() {
@@ -3790,12 +3820,18 @@
     }
     if (chestWaiting(spot.id)) return;
     const todayCount = bag().chestDay === taipeiDate() ? (bag().chestCount || 0) : 0;
-    if (todayCount >= 5) {
-      showToast("今天的寶箱已經開了 5 個。遊戲規則，明天再來。");
+    if (bag().chestDay !== taipeiDate()) {
+      bag().extraChest = 0;
+      bag().buyChest = 0;
+    }
+    const chestExtra = bag().chestDay === taipeiDate() ? (bag().extraChest || 0) : 0;
+    if (todayCount >= 5 + chestExtra) {
+      offerExtend("chest");
       return;
     }
     bag().chestDay = taipeiDate();
     bag().chestCount = todayCount + 1;
+    bag().chestTotal = (bag().chestTotal || 0) + 1;
     const rec = chestRec(spot.id);
     rec.until = Date.now() + CHEST_WAIT;
     rec.placed = false;
@@ -4715,8 +4751,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.1";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.1";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.2";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.2";
         document.getElementById("gender-pick").hidden = false;
       });
     });
@@ -4875,8 +4911,9 @@
     document.getElementById("btn-pack").addEventListener("click", openPack);
     document.getElementById("btn-card").addEventListener("click", openEventCard);
     document.getElementById("btn-clients").addEventListener("click", openClientBook);
+    document.getElementById("btn-board").addEventListener("click", openBoard);
     document.getElementById("btn-sop").addEventListener("click", openSop);
-    document.getElementById("paper-ticker").addEventListener("click", openPaperWeek);
+    document.getElementById("paper-ticker").addEventListener("click", openPaperToday);
     document.getElementById("btn-badges").addEventListener("click", openBadges);
     document.getElementById("btn-guide").addEventListener("click", openGuide);
     document.getElementById("btn-library").addEventListener("click", openLibrary);
@@ -5094,9 +5131,11 @@
     if (data.castDay !== taipeiDate()) {
       data.castDay = taipeiDate();
       data.casts = 0;
+      data.extraFish = 0;
+      data.buyFish = 0;
     }
-    if ((data.casts || 0) >= 5) {
-      showToast("今天的 5 竿用完了。");
+    if ((data.casts || 0) >= 5 + (data.extraFish || 0)) {
+      offerExtend("fish");
       return;
     }
     if (!spendStamina(8)) return;
@@ -5170,7 +5209,7 @@
   }
 
   function judgeCase(item, pick) {
-    bag().lastCase = { id: item.id, pick: pick };
+    bag().lastCase = { id: item.id, pick: pick, day: taipeiDate() };
     save();
     const name = { holder: "保戶贏", firm: "保險公司贏", split: "各贏一部分" };
     fillFacility("你的判斷", [
@@ -5200,7 +5239,16 @@
     nodes.push(para("結論：" + name[item.verdict] + "。"));
     nodes.push(para("理由：" + item.reason));
     nodes.push(para("給業務員的提醒：" + item.agent));
-    nodes.push(para(last.pick === item.verdict ? "你的判斷和這份宣判一樣。" : "你當時選的是" + name[last.pick] + "。可以再對一次條款。"));
+    const matched = last.pick === item.verdict;
+    if (matched) {
+      if (!bag().verdictSeen || typeof bag().verdictSeen !== "object") bag().verdictSeen = {};
+      if (!bag().verdictSeen[item.id]) {
+        bag().verdictSeen[item.id] = taipeiDate();
+        bag().verdictNear = (bag().verdictNear || 0) + 1;
+        save();
+      }
+    }
+    nodes.push(para(matched ? "你的判斷和這份宣判一樣。" : "你當時選的是" + name[last.pick] + "。可以再對一次條款。"));
     fillFacility(item.title, nodes);
   }
 
@@ -5240,9 +5288,11 @@
     if (data.clientDay !== taipeiDate()) {
       data.clientDay = taipeiDate();
       data.clientSteps = 0;
+      data.extraClient = 0;
+      data.buyClient = 0;
     }
-    if ((data.clientSteps || 0) >= 5) {
-      showToast("今天的 5 次談完了。");
+    if ((data.clientSteps || 0) >= 5 + (data.extraClient || 0)) {
+      offerExtend("client");
       return;
     }
     const nodes = [para("一天最多推進 5 步。同一位一天只走一步，而且要隔天。答錯會冷兩天。不推薦真實商品，不保證報酬。")];
@@ -5367,6 +5417,8 @@
     if (data.approachDay !== today) {
       data.approachDay = today;
       data.approachCount = 0;
+      data.extraApproach = 0;
+      data.buyApproach = 0;
     }
     const rec = approachBook()[near.id] || { stage: 0, day: "", cold: "" };
     approachBook()[near.id] = rec;
@@ -5383,8 +5435,8 @@
       showToast("今天這一步談過了。明天再進行下一步。");
       return;
     }
-    if ((data.approachCount || 0) >= approachLimit()) {
-      showToast("今天的陌開次數用完了。遊戲規則，一天 " + approachLimit() + " 次。");
+    if ((data.approachCount || 0) >= approachLimit() + (data.extraApproach || 0)) {
+      offerExtend("approach");
       return;
     }
     const step = lifeData().approach[rec.stage];
@@ -5898,20 +5950,265 @@
     placeChrome();
   }
 
+  const EXTEND = {
+    fish: { name: "蘆灣魚餌", price: 12, cap: 3, extra: "extraFish", bought: "buyFish", day: "castDay" },
+    approach: { name: "拜訪券", price: 16, cap: 3, extra: "extraApproach", bought: "buyApproach", day: "approachDay" },
+    client: { name: "茶帖", price: 10, cap: 2, extra: "extraClient", bought: "buyClient", day: "clientDay" },
+    chest: { name: "木箱鑰匙", price: 18, cap: 2, extra: "extraChest", bought: "buyChest", day: "chestDay" }
+  };
+
+  function offerExtend(kind) {
+    const spec = EXTEND[kind];
+    if (!spec) return;
+    const today = taipeiDate();
+    const data = bag();
+    if (data[spec.day] !== today) data[spec.bought] = 0;
+    const bought = data[spec.bought] || 0;
+    const nodes = [
+      para("今天的次數用完了。可以買「" + spec.name + "」再多一次。"),
+      para("一張 " + spec.price + " 枚小鎮幣。每天最多買 " + spec.cap + " 張，已買 " + bought + " 張。這是遊戲價格，不能換成錢。")
+    ];
+    if (bought >= spec.cap) nodes.push(para("今天這項已經買滿。明天再來。"));
+    else nodes.push(button("買一張（" + spec.price + " 枚）", "primary", function () { buyExtend(kind); }));
+    fillFacility(spec.name, nodes);
+  }
+
+  function buyExtend(kind) {
+    const spec = EXTEND[kind];
+    const today = taipeiDate();
+    const data = bag();
+    if (data[spec.day] !== today) {
+      data[spec.day] = today;
+      data[spec.bought] = 0;
+      data[spec.extra] = 0;
+    }
+    if ((data[spec.bought] || 0) >= spec.cap) {
+      showToast("今天這項已經買滿。");
+      return;
+    }
+    if (!payCash(spec.price, spec.name)) {
+      showToast("現金不夠");
+      return;
+    }
+    data[spec.bought] = (data[spec.bought] || 0) + 1;
+    data[spec.extra] = (data[spec.extra] || 0) + 1;
+    save();
+    renderHud();
+    showReward("買到" + spec.name + "。還可再玩一次。今天還能買 " + (spec.cap - data[spec.bought]) + " 張。遊戲數值。");
+    document.getElementById("facility").hidden = true;
+    document.body.classList.remove("ui-busy");
+  }
+
+  function grantRead(kind) {
+    const data = bag();
+    const today = taipeiDate();
+    const key = kind === "week" ? "weekRead" : "paperRead";
+    if (data[key] === today) return "今天這項閱讀獎勵領過了。日報和週報各一天一次。";
+    data[key] = today;
+    earnCash(20, kind === "week" ? "讀週報" : "讀日報");
+    const before = levelOf();
+    state.xp[role] = (state.xp[role] || 0) + 5;
+    const after = levelOf();
+    animateXp(before, after);
+    save();
+    renderHud();
+    return "閱讀獎勵：遊戲金幣 +20、遊戲經驗 +5。每種一天一次。數字是遊戲值，不能換成錢。";
+  }
+
+  function paperLink(item) {
+    const link = document.createElement("a");
+    link.href = item.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = item.date.slice(5) + " · " + item.title;
+    return link;
+  }
+
+  function openPaperToday() {
+    const today = taipeiDate();
+    const day = (paperDays || []).filter(function (item) { return item.date === today; })[0];
+    const items = day && day.titles.length ? day.titles : recentPaper().filter(function (item) { return item.date === today; });
+    const nodes = [para(grantRead("today")), para("今天的日報標題。點了會打開專欄，專欄不會連回這座小鎮。")];
+    if (!items.length) nodes.push(para("今天還沒讀到標題。"));
+    items.forEach(function (item) { nodes.push(paperLink(item)); });
+    nodes.push(button("看七日週報", "primary", openPaperWeek));
+    nodes.push(para("不推薦商品，不承諾報酬，也不教節稅。"));
+    fillFacility("今日日報", nodes);
+  }
+
+  const TOWN_EVENTS = [
+    "本週蘆灣按遊戲天氣休息過半天。住宅火災不會自動把風和雨算進去。",
+    "鎮民中心這週只收契約影本，不代辦變更，也不留電話。",
+    "壽險街有人把收據和條款對過一次。有收據，不代表項目在範圍裡。",
+    "港口漁村加釣的人變多。船和人的傷害仍然要分開看。",
+    "醫院練習把住院和門診分成兩句。兩句不會因為看過診就合成一句。",
+    "法院這週只宣判虛構案例。結論不能拿去對真實公司。",
+    "農田區有人先問住宅約定有沒有寫風雨，再決定要不要收成。",
+    "事務所把交接筆記寫短一點。下一位同事要看得懂客戶在意什麼。"
+  ];
+
+  function weekStamp(day) {
+    const when = new Date(day + "T12:00:00+08:00").getTime();
+    return Math.floor(when / (7 * 86400000));
+  }
+
   function openPaperWeek() {
     const items = recentPaper();
-    const nodes = [para("近 7 天的日報標題，依台北時間。點標題會打開藝世錄金融理財日報，專欄不會連回這座小鎮。")];
+    const stamp = weekStamp(taipeiDate());
+    const verdict = COURT_CASES[stamp % COURT_CASES.length];
+    const quizzes = lifeData().quizzes || [];
+    const hotA = quizzes.length ? quizzes[stamp % quizzes.length] : null;
+    const hotB = quizzes.length ? quizzes[(stamp + 3) % quizzes.length] : null;
+    const nodes = [
+      para(grantRead("week")),
+      para("近 7 天的日報標題，依台北時間。點標題會打開藝世錄金融理財日報，專欄不會連回這座小鎮。")
+    ];
     if (!items.length) nodes.push(para("這 7 天沒有讀到標題。"));
-    items.forEach(function (item) {
-      const link = document.createElement("a");
-      link.href = item.href;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = item.date.slice(5) + " · " + item.title;
-      nodes.push(link);
-    });
-    nodes.push(para("只讀公開標題。遊戲不改寫文章，也不保證內容。教育用途，不構成招攬。"));
+    items.slice(0, 12).forEach(function (item) { nodes.push(paperLink(item)); });
+    if (items.length > 12) nodes.push(para("還有 " + (items.length - 12) + " 則標題。先看這 12 則。"));
+    nodes.push(para("本週判決精選：" + verdict.title + "。結論是" + ({ holder: "保戶贏", firm: "保險公司贏", split: "各有一部分" }[verdict.verdict]) + "。" + verdict.reason));
+    if (hotA) nodes.push(para("熱門問答：" + hotA.title + "。 " + hotA.why));
+    if (hotB) nodes.push(para("另一則：" + hotB.title + "。 " + hotB.why));
+    nodes.push(para("小鎮大事：" + TOWN_EVENTS[stamp % TOWN_EVENTS.length]));
+    const last = bag().lastCase;
+    if (last && last.id) {
+      const mine = COURT_CASES.filter(function (item) { return item.id === last.id; })[0];
+      if (mine) nodes.push(para("你最近判過「" + mine.title + "」。和宣判" + (last.pick === mine.verdict ? "一樣" : "不一樣") + "。這是遊戲紀錄。"));
+    }
+    nodes.push(para("只讀公開標題和小鎮自己的練習。不改寫文章，不推薦商品，不承諾報酬，也不教節稅。"));
     fillFacility("週報彙整", nodes);
+  }
+
+  const BOARDS = [
+    { id: "quiz", name: "答對最多" },
+    { id: "chest", name: "寶箱獵人" },
+    { id: "streak", name: "天天報到" },
+    { id: "verdict", name: "判決最接近" },
+    { id: "xp", name: "經驗" }
+  ];
+
+  function boardScore(kind) {
+    if (kind === "quiz") return Math.min(5000, bag().quizRight || 0);
+    if (kind === "chest") return Math.min(5000, bag().chestTotal || 0);
+    if (kind === "streak") return Math.min(400, taskStreak());
+    if (kind === "verdict") return Math.min(500, bag().verdictNear || 0);
+    return Math.min(200000, xpOf());
+  }
+
+  function boardPayload() {
+    return {
+      id: avatarClientId(),
+      nickname: String(state.avatarNick || "").trim(),
+      role: role,
+      level: levelOf(),
+      scores: {
+        quiz: boardScore("quiz"),
+        chest: boardScore("chest"),
+        streak: boardScore("streak"),
+        verdict: boardScore("verdict"),
+        xp: boardScore("xp")
+      }
+    };
+  }
+
+  function postBoard() {
+    if (!state.boardOptIn || !role) return Promise.resolve(null);
+    const issue = nicknameIssue(state.avatarNick);
+    const body = boardPayload();
+    if (issue || !body.id) return Promise.resolve(null);
+    return fetch(AVATAR_ORIGIN + "/score", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) return null;
+      return res.json().catch(function () { return null; });
+    }).catch(function () { return null; });
+  }
+
+  let boardKind = "quiz";
+
+  function openBoard() {
+    const menu = document.getElementById("menu-panel");
+    if (menu) menu.hidden = true;
+    if (!state.boardOptIn) {
+      fillFacility("小鎮榜", [
+        para("上榜要自己同意，並且先取一個 2 到 12 字的暱稱。只送暱稱、匿名編號、身分、等級和遊戲分數。"),
+        para("不存真實姓名、電子郵件、電話或客戶資料。可以隨時不上榜。數字是遊戲值。"),
+        button("同意用這個暱稱上榜", "primary", function () {
+          const issue = nicknameIssue(state.avatarNick);
+          if (issue) {
+            showToast(nicknameMessage(issue) + " 請先在選單填暱稱。");
+            return;
+          }
+          state.boardOptIn = true;
+          save();
+          openBoard();
+        })
+      ]);
+      return;
+    }
+    const mine = boardScore(boardKind);
+    const nodes = [para("你的「" + BOARDS.filter(function (item) { return item.id === boardKind; })[0].name + "」是 " + mine + "。遊戲值。身分是" + (ROLE_NAME[role] || role) + "。")];
+    const filters = document.createElement("div");
+    filters.className = "rank-filters";
+    BOARDS.forEach(function (item) {
+      const chip = button(item.name, "chip", function () {
+        boardKind = item.id;
+        openBoard();
+      });
+      if (boardKind === item.id) chip.setAttribute("aria-pressed", "true");
+      filters.appendChild(chip);
+    });
+    nodes.push(filters);
+    const status = para("正在讀小鎮榜…");
+    nodes.push(status);
+    nodes.push(button("不上榜了", "ghost", function () {
+      state.boardOptIn = false;
+      save();
+      fetch(AVATAR_ORIGIN + "/score/" + encodeURIComponent(avatarClientId()), { method: "DELETE" }).catch(function () {});
+      showToast("已停止上榜。遊戲裡的紀錄還在。");
+      openBoard();
+    }));
+    fillFacility("小鎮榜", nodes);
+    postBoard().then(function () {
+      return fetch(AVATAR_ORIGIN + "/board?kind=" + encodeURIComponent(boardKind));
+    }).then(function (res) {
+      if (!res || !res.ok) throw new Error("board");
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.ok || !Array.isArray(data.rows)) throw new Error("board");
+      if (!data.rows.length) {
+        status.textContent = "榜上還沒有其他人。你的分數已經送出。";
+        return;
+      }
+      status.textContent = "暱稱只顯示同意上榜的人。";
+      data.rows.slice(0, 10).forEach(function (row, index) {
+        const roleName = ROLE_NAME[row.role] || "鎮民";
+        nodes.splice(nodes.length - 1, 0, para((index + 1) + ". " + String(row.nickname || "鎮民").slice(0, 12) + " · " + roleName + " · Lv." + (row.level || 1) + " · " + (row.score || 0)));
+      });
+      fillFacility("小鎮榜", nodes);
+    }).catch(function () {
+      status.textContent = "小鎮榜這時連不上。你的分數還在這台裝置，遊戲照常。";
+    });
+  }
+
+  function openCensus() {
+    const nodes = [para("鎮民中心只分三種遊戲身分：客戶、業務員、經紀人。不顯示姓名、電話或客戶資料。")];
+    const status = para("正在讀近 7 天同意留下身分的人數…");
+    nodes.push(status);
+    nodes.push(para("連不上時，小鎮照常開放。人數是遊戲統計，不是真實人口。"));
+    fillFacility("人口統計", nodes);
+    fetch(AVATAR_ORIGIN + "/census").then(function (res) {
+      if (!res.ok) throw new Error("census");
+      return res.json();
+    }).then(function (data) {
+      const counts = data && data.counts;
+      if (!data || !data.ok || !counts) throw new Error("census");
+      status.textContent = "客戶 " + (counts.consumer || 0) + " · 業務員 " + (counts.agent || 0) + " · 經紀人 " + (counts.broker || 0) + "。近 7 天、同意上榜的人。遊戲統計。";
+    }).catch(function () {
+      status.textContent = "人口統計這時讀不到。三種身分的說明還在，遊戲照常。";
+    });
   }
 
   function wearingScarf() {
@@ -6534,7 +6831,10 @@
 
   function guideToPoint(x, y) {
     if (area !== "town") setArea("town", 170, 360);
+    pathStall = 0;
+    pathReroutes = 0;
     path = findPath(player.x, player.y, x, y);
+    if (!path || !path.length) showToast("這條路繞不過去。換一個靠近的入口。");
   }
 
   function chargePremiums() {
@@ -6822,6 +7122,10 @@
     openEventCard: openEventCard,
     openSop: openSop,
     openPaperWeek: openPaperWeek,
+    openPaperToday: openPaperToday,
+    openBoard: openBoard,
+    openCensus: openCensus,
+    offerExtend: offerExtend,
     loadPaper: loadPaper,
     previewCard: function (id) {
       debugCardId = id || "";
