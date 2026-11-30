@@ -330,6 +330,22 @@ h1 {
   transition: width 0.6s ease;
 }
 
+.streak-bar {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 4px;
+  height: 8px;
+}
+
+.streak-bar i {
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.28);
+}
+
+.streak-bar i.on { background: #e7c98a; }
+.streak-bar i.today { box-shadow: inset 0 0 0 1px rgba(255, 253, 249, 0.85); }
+
 .floater {
   position: absolute;
   z-index: 7;
@@ -434,6 +450,50 @@ h1 {
 
 .radio-pill span { display: block; font-size: 12px; }
 .radio-pill #radio-now { font-weight: 700; }
+
+.paper-ticker {
+  position: absolute;
+  z-index: 4;
+  left: 8px;
+  right: 86px;
+  top: 132px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 253, 249, 0.94);
+  color: #3f362e;
+  overflow: hidden;
+  text-align: left;
+}
+
+.paper-kicker {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-deep);
+}
+
+.paper-track { flex: 1; overflow: hidden; }
+
+.paper-text {
+  display: inline-block;
+  white-space: nowrap;
+  animation: paper-marquee 28s linear infinite;
+}
+
+@keyframes paper-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-text { animation: none; }
+}
 
 .map-places {
   display: flex;
