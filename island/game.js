@@ -1,6 +1,6 @@
 (function () {
-  const VERSION = "4.0";
-  const UPDATED = "2026年11月27日";
+  const VERSION = "4.1";
+  const UPDATED = "2026年11月30日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
   const AVATAR_ORIGIN = "https://island-avatars.bn-lovestar.workers.dev";
@@ -898,7 +898,14 @@
     if (!status || !quest) return;
     const top = status.offsetTop + status.offsetHeight + 6;
     quest.style.top = top + "px";
-    if (toastEl) toastEl.style.top = (top + quest.offsetHeight + 6) + "px";
+    const ticker = document.getElementById("paper-ticker");
+    let extra = 0;
+    if (ticker && !ticker.hidden) {
+      ticker.style.top = (top + quest.offsetHeight + 6) + "px";
+      ticker.style.bottom = "auto";
+      extra = ticker.offsetHeight + 6;
+    }
+    if (toastEl) toastEl.style.top = (top + quest.offsetHeight + 6 + extra) + "px";
   }
 
   function resize() {
@@ -2204,6 +2211,7 @@
     pen.textAlign = "center";
     pen.textBaseline = "middle";
     activeSpots().forEach(function (s) {
+      if (s.facility === "chest" && chestPhase(s.id).hidden) return;
       const sc = byId[s.id];
       if (!sc && !s.facility && !s.name) return;
       const text = sc ? sc.speaker : (s.name || "這裡");
@@ -2918,7 +2926,8 @@
     document.getElementById("st-place").textContent = placeName();
     document.getElementById("st-role").textContent = (LEVEL_TITLE[level - 1] || "鎮民") + " Lv." + level;
     paintXp(false);
-    document.getElementById("st-day").textContent = "連續 " + (bag().streak || 1) + " 天";
+    document.getElementById("st-day").textContent = "任務連續 " + taskStreak() + " 天";
+    paintStreak();
     document.getElementById("st-coin").textContent = "現金 " + cashOf(role);
     document.getElementById("st-save").textContent = "存款 " + lockedOf(role);
     const quest = currentQuest();
@@ -3020,6 +3029,7 @@
     paintCoach();
     showToast("往下方的門走出去，就是小鎮。這句進了小鎮就會收起來。");
     grantDaily();
+    loadPaper();
     if (state.music) startMusic();
     if (window.HEAN_ART && window.HEAN_ART.pump) window.HEAN_ART.pump();
     if (!loopStarted) {
@@ -3793,6 +3803,10 @@
     rec.y = spot.y;
     bag().bonus = (bag().bonus || 0) + 8;
     noteMoney("in", "寶箱", 8);
+    const goods = CHEST_GOODS[(bag().chestCount - 1) % CHEST_GOODS.length];
+    if (!bag().pack) bag().pack = [];
+    bag().pack.push({ name: goods.name, feed: goods.feed, expire: shiftDate(taipeiDate(), 2) });
+    markDailyTask();
     const before = levelOf();
     state.xp[role] = (state.xp[role] || 0) + 20;
     const after = levelOf();
@@ -3800,7 +3814,7 @@
     renderHud();
     animateXp(before, after);
     showFloater(after > before ? "+20 EXP\nLv." + after : "+20 EXP");
-    showReward("小鎮幣 +8。今天還可以開 " + (5 - bag().chestCount) + " 個。");
+    showReward(goods.name + "放進背包，吃了補體力 " + goods.feed + "。遊戲金幣 +8。今天還可以開 " + (5 - bag().chestCount) + " 個。數字是遊戲值。");
     if (after > before) noteLevel();
   }
 
@@ -3841,6 +3855,10 @@
     { id: "plant", name: "窗邊盆栽", price: 16 },
     { id: "clock", name: "圓鐘", price: 18 },
     { id: "cushion", name: "坐墊", price: 14 }
+  ];
+  const CHEST_GOODS = [
+    { name: "飯糰", feed: 25 },
+    { name: "熱咖啡", feed: 18 }
   ];
   const TERM_PAY = { 7: 6, 15: 14, 30: 32 };
 
@@ -4047,6 +4065,7 @@
         if (!spendStamina(10)) return;
         bag().workedDay = taipeiDate();
         earnCash(pay, "工作打卡");
+        markDailyTask();
         save();
         renderHud();
         showReward("領到 " + pay + " 枚。明天還可以再打一次卡。");
@@ -4696,8 +4715,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.0";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.0";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.1";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.1";
         document.getElementById("gender-pick").hidden = false;
       });
     });
@@ -4854,7 +4873,10 @@
     document.getElementById("btn-finance").addEventListener("click", openFinance);
     document.getElementById("btn-tips").addEventListener("click", openTips);
     document.getElementById("btn-pack").addEventListener("click", openPack);
+    document.getElementById("btn-card").addEventListener("click", openEventCard);
     document.getElementById("btn-clients").addEventListener("click", openClientBook);
+    document.getElementById("btn-sop").addEventListener("click", openSop);
+    document.getElementById("paper-ticker").addEventListener("click", openPaperWeek);
     document.getElementById("btn-badges").addEventListener("click", openBadges);
     document.getElementById("btn-guide").addEventListener("click", openGuide);
     document.getElementById("btn-library").addEventListener("click", openLibrary);
@@ -5008,7 +5030,6 @@
     const today = taipeiDate();
     const data = bag();
     if (!data.visits) data.visits = [];
-    let eventId = "";
     if (data.daily !== today) {
       const prev = data.daily;
       data.daily = today;
@@ -5025,7 +5046,6 @@
       const list = scenariosFor(role);
       const n = today.split("-").reduce(function (sum, part) { return sum + Number(part); }, 0);
       if (list.length) data.dailyId = list[n % list.length].id;
-      eventId = data.forceEvent || (Math.random() < 0.35 ? LIFE_EVENTS[n % LIFE_EVENTS.length].id : "");
       data.forceEvent = "";
       save();
       renderHud();
@@ -5041,8 +5061,9 @@
       save();
       renderHud();
       openDailyTip();
+    } else if (data.cardDay !== today) {
+      setTimeout(function () { if (!uiOpen()) openEventCard(); }, 600);
     }
-    if (eventId) setTimeout(function () { if (!uiOpen()) openEvent(eventId); }, 1200);
   }
 
   function matureTerms(today) {
@@ -5080,6 +5101,7 @@
     }
     if (!spendStamina(8)) return;
     data.casts += 1;
+    markDailyTask();
     const event = LIFE_EVENTS[Math.floor(Math.random() * LIFE_EVENTS.length)];
     save();
     renderHud();
@@ -5270,14 +5292,21 @@
     } else {
       rec.cold = shiftDate(today, 2);
     }
+    if (good) markDailyTask();
     save();
     renderHud();
-    fillFacility("教練", [
+    const principle = sopLine(step.name);
+    const coach = [
       para(good ? "這句可以用。" : "這句先不要用。"),
-      para(step.why ? step.why[index] : ""),
-      para(good ? person.name + "明天才能進行下一步。遊戲金幣 4 枚，不是佣金。" : person.name + "會冷掉 2 天。遊戲日曆。"),
-      para("這是練習講評，不是話術模板，也不構成招攬。")
-    ]);
+      para(step.why ? step.why[index] : "")
+    ];
+    if (good && principle) {
+      coach.push(para("新人原則：" + principle));
+      coach.push(para("寫進交接筆記，下一位同事照同一句做。先顧客戶，再談類型。"));
+    }
+    coach.push(para(good ? person.name + "明天才能進行下一步。遊戲金幣 4 枚，不是佣金。" : person.name + "會冷掉 2 天。遊戲日曆。"));
+    coach.push(para("這是練習講評，不是話術模板，也不構成招攬。"));
+    fillFacility("教練", coach);
   }
 
   function lifeData() {
@@ -5388,12 +5417,18 @@
     }
     save();
     renderHud();
-    fillFacility("教練", [
+    const principle = sopLine(step.name);
+    const coach = [
       para(good ? "這句可以用。" : "這句先不要用。"),
-      para(option.why),
-      para(good ? (rec.stage >= 2 ? near.name + "進了客戶簿。約見面要等到明天。" : "破冰完成。留聯絡要等到明天。") : near.name + "會冷掉 2 天。"),
-      para("重視需求、不誤導、不保證報酬、不推薦特定商品。這是練習講評。")
-    ]);
+      para(option.why)
+    ];
+    if (good && principle) {
+      coach.push(para("新人原則：" + principle));
+      coach.push(para("這一句可以傳給下一位同事。系統照同一套走，客戶不用重頭解釋。"));
+    }
+    coach.push(para(good ? (rec.stage >= 2 ? near.name + "進了客戶簿。約見面要等到明天。" : "初次拜訪完成。留聯絡要等到明天。") : near.name + "會冷掉 2 天。"));
+    coach.push(para("重視客戶、不誤導、不保證報酬、不推薦特定商品。這是練習講評。"));
+    fillFacility("教練", coach);
   }
 
   function openSport() {
@@ -5555,10 +5590,12 @@
   function openDailyTip() {
     const pack = learnPack();
     const tip = pack.tips[pack.tipIndex(taipeiDate())] || "";
+    const drawn = bag().cardDay === taipeiDate();
     fillFacility("今日小技巧", [
       para(tip),
       para("今日報到：遊戲金幣 +20、遊戲經驗 +5。數字是遊戲值，不能換成錢。"),
-      para("依台北時間換日。不推薦商品，不承諾報酬，也不教節稅。")
+      para("依台北時間換日。不推薦商品，不承諾報酬，也不教節稅。"),
+      button(drawn ? "看今日事件卡" : "抽今日事件卡", "primary", openEventCard)
     ]);
   }
 
@@ -5594,6 +5631,289 @@
     fillFacility("圖書館", nodes);
   }
 
+  const SOP = [
+    { key: "破冰", name: "初次拜訪", principle: "先讓對方知道你是誰。今天只聽近況，不談商品，目標是被記住。" },
+    { key: "留聯絡", name: "留聯絡", principle: "聯絡方式是下次服務的門，不是購買承諾。對方可以拒絕。" },
+    { key: "約見面", name: "約見面", principle: "先約好時間、地點和這次要看的範圍。決定權留在客戶手上。" },
+    { key: "了解需求", name: "了解需求", principle: "先問已經有的契約、在意的事故和付得起的費用，再開口。" },
+    { key: "提出建議", name: "提出建議", principle: "只用類型說明差異，並把給付的決定權留在條款。不點名真實商品。" },
+    { key: "處理異議", name: "處理異議", principle: "把費用、自負額和沒有這項時要自己承擔的部分分開講，不恐嚇。" },
+    { key: "成交", name: "成交", principle: "本人看過、自己填、自己簽。文件完整，下一位同事才接得下去。" },
+    { key: "售後", name: "售後", principle: "契約、變更和申請步驟交清楚。服務交得出去，才算這一階段完成。" }
+  ];
+
+  function sopLine(name) {
+    const row = SOP.filter(function (item) { return item.key === name || item.name === name; })[0];
+    return row ? row.principle : "";
+  }
+
+  function openSop() {
+    const menu = document.getElementById("menu-panel");
+    if (menu) menu.hidden = true;
+    const nodes = [
+      para("新人 SOP：每一步只做一件事，寫成同一句，下一位同事照著接。先顧客戶要什麼，再談類型。"),
+      para("這是教學原則，不是話術。不推薦商品，不承諾報酬，也不教節稅。")
+    ];
+    SOP.forEach(function (item, index) {
+      nodes.push(para((index + 1) + ". " + item.name + " — " + item.principle));
+    });
+    fillFacility("新人 SOP", nodes);
+  }
+
+  function taskDays() {
+    const data = bag();
+    if (!data.taskDays || typeof data.taskDays !== "object" || Array.isArray(data.taskDays)) data.taskDays = {};
+    return data.taskDays;
+  }
+
+  function taskStreak() {
+    if (!role) return 0;
+    const days = taskDays();
+    const today = taipeiDate();
+    let cursor = days[today] ? today : shiftDate(today, -1);
+    if (!days[cursor]) return 0;
+    let count = 0;
+    while (days[cursor] && count < 60) {
+      count += 1;
+      cursor = shiftDate(cursor, -1);
+    }
+    return count;
+  }
+
+  function paintStreak() {
+    const bar = document.getElementById("streak-bar");
+    if (!bar || !role) return;
+    const today = taipeiDate();
+    const days = taskDays();
+    let done = 0;
+    bar.replaceChildren();
+    for (let i = 6; i >= 0; i--) {
+      const day = shiftDate(today, -i);
+      const cell = document.createElement("i");
+      if (days[day]) {
+        cell.className = "on";
+        done += 1;
+      }
+      if (i === 0) cell.className = (cell.className ? cell.className + " " : "") + "today";
+      bar.appendChild(cell);
+    }
+    bar.setAttribute("aria-label", "近 7 天完成任務 " + done + " 天，連續 " + taskStreak() + " 天");
+  }
+
+  function markDailyTask() {
+    if (!role) return;
+    const data = bag();
+    const today = taipeiDate();
+    const days = taskDays();
+    days[today] = true;
+    Object.keys(days).forEach(function (day) {
+      if (dateGap(day, today) > 21) delete days[day];
+    });
+    if (taskStreak() >= 3 && data.streakPay !== today) {
+      data.streakPay = today;
+      earnCash(8, "連續任務加成");
+      state.xp[role] = (state.xp[role] || 0) + 4;
+      showFloater("連續 " + taskStreak() + " 天\n遊戲金幣 +8");
+    }
+    save();
+    renderHud();
+  }
+
+  let debugCardId = "";
+
+  function cardDeck() {
+    return (window.HEAN_CARDS && window.HEAN_CARDS.deck) || [];
+  }
+
+  function cardForDay(day) {
+    const deck = cardDeck();
+    if (!deck.length) return null;
+    const data = bag();
+    if (data.cardDay === day && data.cardId) {
+      const kept = deck.filter(function (card) { return card.id === data.cardId; })[0];
+      if (kept) return kept;
+    }
+    if (debugCardId) {
+      const forced = deck.filter(function (card) { return card.id === debugCardId; })[0];
+      if (forced) return forced;
+    }
+    return deck[dayNumber(day) % deck.length];
+  }
+
+  function openEventCard() {
+    const menu = document.getElementById("menu-panel");
+    if (menu) menu.hidden = true;
+    const today = taipeiDate();
+    const data = bag();
+    const card = cardForDay(today);
+    if (!card) return;
+    if (data.cardDay === today && data.cardNote) {
+      showEventCard(card, data.cardNote);
+      return;
+    }
+    fillFacility("今日事件卡", [
+      para("一天一張，依台北時間換日。抽過就不能重抽。"),
+      para("分成好事和風險事件。風險事件若已有對應的虛構練習保障，損失就比較少。"),
+      para("數字都是遊戲值。不推薦真實商品，不承諾報酬，也不教節稅。"),
+      button("抽一張", "primary", drawEventCard)
+    ]);
+  }
+
+  function drawEventCard() {
+    const today = taipeiDate();
+    const data = bag();
+    if (data.cardDay === today) {
+      openEventCard();
+      return;
+    }
+    const card = cardForDay(today);
+    if (!card) return;
+    let note = "";
+    if (card.kind === "risk") {
+      const spec = LIFE_COVERS[card.cover];
+      const covered = !!(spec && policiesOf()[card.cover]);
+      const due = covered ? spec.deductible : card.loss;
+      const paid = Math.min(due, Math.max(0, cashOf(role)));
+      if (paid > 0) payCash(paid, "事件卡 " + card.title);
+      else noteMoney("out", card.title + "，現金不夠", 0);
+      note = covered
+        ? "你有" + spec.name + "，這次只扣自負額 " + paid + " 枚。遊戲數值。"
+        : "你還沒有" + (spec ? spec.name : "對應練習") + "，這次自己付 " + paid + " 枚。遊戲數值。";
+    } else {
+      const bits = [];
+      if (card.coins) {
+        earnCash(card.coins, "事件卡 " + card.title);
+        bits.push("遊戲金幣 +" + card.coins);
+      }
+      if (card.xp) {
+        state.xp[role] = (state.xp[role] || 0) + card.xp;
+        bits.push("遊戲經驗 +" + card.xp);
+      }
+      if (card.item) {
+        if (!data.pack) data.pack = [];
+        data.pack.push({ name: card.item, feed: card.feed || 10, expire: shiftDate(today, 2) });
+        bits.push(card.item + "放進背包");
+      }
+      if (card.stamina) {
+        data.stamina = Math.min(100, stamina() + card.stamina);
+        bits.push("體力 +" + card.stamina);
+      }
+      note = (bits.join("、") || "今天沒有數字獎勵") + "。遊戲數值，不能換成錢。";
+    }
+    data.cardDay = today;
+    data.cardId = card.id;
+    data.cardNote = note;
+    markDailyTask();
+    save();
+    renderHud();
+    showEventCard(card, note);
+  }
+
+  function showEventCard(card, note) {
+    const spec = card.kind === "risk" ? LIFE_COVERS[card.cover] : null;
+    const nodes = [para(card.kind === "risk" ? "風險事件" : "好事"), para(card.line)];
+    if (spec) {
+      const compare = document.createElement("div");
+      compare.className = "compare";
+      compare.innerHTML = "<p><strong>沒有" + spec.name + "</strong><br>自己付 " + card.loss + " 枚</p><p><strong>有" + spec.name + "</strong><br>只付自負額 " + spec.deductible + " 枚</p>";
+      nodes.push(compare);
+    }
+    nodes.push(para(note));
+    nodes.push(para("一天一張。不推薦真實商品，不承諾報酬，也不教節稅。實際是否給付，以保單條款為準。"));
+    fillFacility(card.title, nodes);
+  }
+
+  let paperDays = null;
+
+  function loadPaper() {
+    const ticker = document.getElementById("paper-ticker");
+    fetch("https://yishilu-daily.github.io/", { mode: "cors" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("paper");
+        return res.text();
+      })
+      .then(function (html) {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const days = [];
+        doc.querySelectorAll("section.issue[data-issue]").forEach(function (sec) {
+          const date = sec.getAttribute("data-issue") || "";
+          const titles = [];
+          function addTitle(title, href) {
+            const text = (title || "").replace(/\s+/g, " ").trim();
+            if (!text) return;
+            let link = href || "";
+            if (link.indexOf("/") === 0) link = "https://yishilu-daily.github.io" + link;
+            if (link.indexOf("https://yishilu-daily.github.io/") !== 0) link = "https://yishilu-daily.github.io/daily/?d=" + date;
+            titles.push({ title: text, href: link, date: date });
+          }
+          sec.querySelectorAll("a.brief-story").forEach(function (link) {
+            const el = link.querySelector(".brief-story-title");
+            addTitle(el && el.textContent, link.getAttribute("href"));
+          });
+          if (!titles.length) {
+            const names = sec.querySelectorAll(".issue-title");
+            const links = sec.querySelectorAll(".share-row a");
+            names.forEach(function (el, index) {
+              addTitle(el.textContent, links[index] ? links[index].getAttribute("href") : "");
+            });
+          }
+          if (date && titles.length) days.push({ date: date, titles: titles });
+        });
+        days.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+        paperDays = days;
+        paintPaper();
+      })
+      .catch(function () {
+        paperDays = [];
+        if (ticker) ticker.hidden = true;
+      });
+  }
+
+  function recentPaper() {
+    if (!paperDays || !paperDays.length) return [];
+    const today = taipeiDate();
+    const start = shiftDate(today, -6);
+    const items = [];
+    paperDays.forEach(function (day) {
+      if (day.date < start || day.date > today) return;
+      day.titles.forEach(function (item) { items.push(item); });
+    });
+    return items;
+  }
+
+  function paintPaper() {
+    const ticker = document.getElementById("paper-ticker");
+    const text = document.getElementById("paper-text");
+    if (!ticker || !text) return;
+    const today = taipeiDate();
+    const todayItems = (paperDays || []).filter(function (day) { return day.date === today; })[0];
+    const source = todayItems && todayItems.titles.length ? todayItems.titles : recentPaper();
+    if (!source.length) {
+      ticker.hidden = true;
+      return;
+    }
+    const line = source.map(function (item) { return item.title; }).join("　　·　　");
+    text.textContent = line + "　　·　　" + line;
+    ticker.hidden = false;
+    placeChrome();
+  }
+
+  function openPaperWeek() {
+    const items = recentPaper();
+    const nodes = [para("近 7 天的日報標題，依台北時間。點標題會打開藝世錄金融理財日報，專欄不會連回這座小鎮。")];
+    if (!items.length) nodes.push(para("這 7 天沒有讀到標題。"));
+    items.forEach(function (item) {
+      const link = document.createElement("a");
+      link.href = item.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = item.date.slice(5) + " · " + item.title;
+      nodes.push(link);
+    });
+    nodes.push(para("只讀公開標題。遊戲不改寫文章，也不保證內容。教育用途，不構成招攬。"));
+    fillFacility("週報彙整", nodes);
+  }
+
   function wearingScarf() {
     if (!role) return false;
     const today = taipeiDate();
@@ -5602,6 +5922,7 @@
   }
 
   function grantSeason() {
+    markDailyTask();
     const today = taipeiDate();
     if (today.slice(5, 7) !== "12") return;
     const month = today.slice(0, 7);
@@ -5841,6 +6162,7 @@
       data.harvestCount = 0;
     }
     data.harvestCount += 1;
+    markDailyTask();
     earnCash(4, "農田收成");
     state.xp[role] = (state.xp[role] || 0) + 3;
     const storm = hash(dayNumber(taipeiDate()), data.harvestCount) < 0.28;
@@ -5873,6 +6195,7 @@
       data.hikeCount = 0;
     }
     data.hikeCount += 1;
+    markDailyTask();
     state.xp[role] = (state.xp[role] || 0) + 4;
     const hurt = hash(dayNumber(taipeiDate()), data.hikeCount + 9) < 0.3;
     if (!hurt) {
@@ -5913,6 +6236,7 @@
       data.harborCasts = 0;
     }
     data.harborCasts += 1;
+    markDailyTask();
     earnCash(5, "漁村加釣");
     state.xp[role] = (state.xp[role] || 0) + 3;
     save();
@@ -5959,6 +6283,9 @@
     nodes.push(para("寶箱還可 " + Math.max(0, 5 - (data.chestDay === today ? (data.chestCount || 0) : 0)) + " / 5"));
     nodes.push(para("釣魚還可 " + Math.max(0, 5 - (data.castDay === today ? (data.casts || 0) : 0)) + " / 5"));
     nodes.push(para("客戶步驟還可 " + Math.max(0, 5 - (data.clientSteps || 0)) + " / 5"));
+    nodes.push(para("今日事件卡：" + (data.cardDay === today ? "已抽" : "今天還可抽 1 張") + "。任務連續 " + taskStreak() + " 天，近 7 天有做過的日子會亮起來。連續 3 天有遊戲加成，中斷不扣。"));
+    nodes.push(button("新人 SOP", "primary", openSop));
+    nodes.push(button(data.cardDay === today ? "看今日事件卡" : "抽今日事件卡", "ghost", openEventCard));
     nodes.push(para("農田收成還可 " + harvestLeft() + " / 5"));
     nodes.push(para("山林走走還可 " + hikeLeft() + " / 3"));
     nodes.push(para("漁村加釣 " + (isTyphoon() ? "颱風日休息" : "還可 " + harborLeft() + " / 3")));
@@ -6064,6 +6391,7 @@
     }
     data.quizDone[quiz.id] = today;
     knowTry()[stateKey] = "ok";
+    markDailyTask();
     data.quizRight = (data.quizRight || 0) + 1;
     const gain = retry ? 3 : 6;
     const before = levelOf();
@@ -6150,7 +6478,10 @@
       return;
     }
     document.getElementById("menu-panel").hidden = true;
-    const nodes = [para("按下一個人，會自動走過去。跨區若還沒解鎖，會走到入口並提示。一天最多 5 步，每一步要隔天。")];
+    const nodes = [
+      para("按下一個人，會自動走過去。跨區若還沒解鎖，會走到入口並提示。一天最多 5 步，每一步要隔天。"),
+      button("新人 SOP", "primary", openSop)
+    ];
     const people = recruitedPeople();
     Object.keys(approachBook()).forEach(function (id) {
       if ((approachBook()[id].stage || 0) < 1) return;
@@ -6488,6 +6819,45 @@
     openLibrary: openLibrary,
     openClientBook: openClientBook,
     openDailyTip: openDailyTip,
+    openEventCard: openEventCard,
+    openSop: openSop,
+    openPaperWeek: openPaperWeek,
+    loadPaper: loadPaper,
+    previewCard: function (id) {
+      debugCardId = id || "";
+      bag().cardDay = "";
+      bag().cardId = "";
+      bag().cardNote = "";
+      openEventCard();
+      return id;
+    },
+    previewPrinciple: function () {
+      const person = { id: "preview-client", name: "阿禾" };
+      clientBook()[person.id] = { step: 3, day: "", cold: "" };
+      bag().clientDay = taipeiDate();
+      bag().clientSteps = 0;
+      answerClient(person, 0);
+      return "了解需求";
+    },
+    previewStreak: function () {
+      const today = taipeiDate();
+      const days = taskDays();
+      for (let i = 0; i < 5; i++) days[shiftDate(today, -i)] = true;
+      bag().streakPay = today;
+      renderHud();
+      return taskStreak();
+    },
+    previewChest: function () {
+      const spot = SPOTS.filter(function (item) { return item.id === "chest-home-a"; })[0];
+      bag().chestDay = "";
+      bag().chestCount = 0;
+      bag().stamina = 40;
+      const rec = chestRec(spot.id);
+      rec.until = 0;
+      rec.placed = false;
+      openChest(spot);
+      return spot ? spot.name : "";
+    },
     previewWrong: function () {
       refreshDailySpots();
       const near = SPOTS.filter(function (s) { return s.facility === "quiz"; })[0];

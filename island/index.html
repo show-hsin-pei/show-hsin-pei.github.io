@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4.0">
+  <link rel="stylesheet" href="styles.css?v=4.1">
 </head>
 <body>
   <a class="skip" href="#title-main">跳至主要內容</a>
@@ -59,7 +59,7 @@
       <p class="eyebrow">保險觀念散步</p>
       <h1 id="title-main">藝世錄保險小鎮</h1>
       <p class="lede">選一個身分，在小鎮裡走走。靠近住家或村民，聽一段保險爭議，再選一個看法。這是教學，不是測驗排名。</p>
-      <p class="version" id="version-line">版本 4.0 · 2026年11月27日更新</p>
+      <p class="version" id="version-line">版本 4.1 · 2026年11月30日更新</p>
       <div class="roles" role="group" aria-label="選擇身分">
         <button class="role-card" type="button" data-role="consumer">
           <img class="role-full" alt="" data-art="client" width="88" height="120">
@@ -114,7 +114,8 @@
         <span id="st-place">家</span>
         <span id="st-role">客戶 Lv.1</span>
         <span class="xp-wrap" aria-hidden="true"><span id="xp-fill"></span></span>
-        <span id="st-day">第 1 天</span>
+        <span class="streak-bar" id="streak-bar" aria-label="近七日任務"></span>
+        <span id="st-day">任務連續 0 天</span>
         <span id="st-coin">現金 0</span>
         <span id="st-save">存款 0</span>
         <span id="st-stam">體力 100/100</span>
@@ -136,6 +137,10 @@
         <button type="button" id="quest-go">帶我去</button>
       </div>
       <p class="town-alert" id="town-alert" hidden>颱風日：蘆灣和釣魚休息。住宅火災不會自動包含風災。遊戲事件。</p>
+      <button type="button" class="paper-ticker" id="paper-ticker" hidden>
+        <span class="paper-kicker">日報</span>
+        <span class="paper-track"><span id="paper-text"></span></span>
+      </button>
       <button type="button" class="radio-pill" id="radio">
         <span id="radio-now">正在播</span>
         <span id="radio-next">下一檔</span>
@@ -224,7 +229,9 @@
         <button type="button" class="chip" id="btn-finance">我的財務</button>
         <button type="button" class="chip" id="btn-tips">賺錢小秘籍</button>
         <button type="button" class="chip" id="btn-pack">背包</button>
+        <button type="button" class="chip" id="btn-card">今日事件</button>
         <button type="button" class="chip" id="btn-clients">客戶簿</button>
+        <button type="button" class="chip" id="btn-sop">新人 SOP</button>
         <button type="button" class="chip" id="btn-badges">徽章</button>
         <button type="button" class="chip" id="btn-library">圖書館</button>
         <button type="button" class="chip" id="btn-guide">小鎮攻略</button>
@@ -290,13 +297,14 @@
   </div>
 
   <noscript><p class="legal">藝世錄保險小鎮需要開啟 JavaScript 才能走動與對話。</p></noscript>
-  <script src="scenarios.js?v=4.0" defer></script>
-  <script src="characters.js?v=4.0" defer></script>
-  <script src="rooms.js?v=4.0" defer></script>
-  <script src="art.js?v=4.0" defer></script>
-  <script src="life.js?v=4.0" defer></script>
-  <script src="issue.js?v=4.0" defer></script>
-  <script src="learn.js?v=4.0" defer></script>
-  <script src="game.js?v=4.0" defer></script>
+  <script src="scenarios.js?v=4.1" defer></script>
+  <script src="characters.js?v=4.1" defer></script>
+  <script src="rooms.js?v=4.1" defer></script>
+  <script src="art.js?v=4.1" defer></script>
+  <script src="life.js?v=4.1" defer></script>
+  <script src="issue.js?v=4.1" defer></script>
+  <script src="learn.js?v=4.1" defer></script>
+  <script src="cards.js?v=4.1" defer></script>
+  <script src="game.js?v=4.1" defer></script>
 </body>
 </html>

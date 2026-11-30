@@ -1,0 +1,40 @@
+(function () {
+  const deck = [
+    { id: "lane-help", kind: "good", title: "巷口有人幫忙提", coins: 8, line: "人情是幫忙，不是契約。要不要給付，仍看條款寫了什麼。" },
+    { id: "change", kind: "good", title: "超商找零", coins: 6, line: "這是遊戲金幣，不能換成錢，也不是薪水。" },
+    { id: "library", kind: "good", title: "圖書館多坐一會兒", xp: 5, line: "多看一則觀念。經驗是遊戲值，不是證照。" },
+    { id: "coffee", kind: "good", title: "熱咖啡", item: "熱咖啡", feed: 18, line: "咖啡放進背包。喝了才補體力，體力夠才能繼續走、釣魚或打工。" },
+    { id: "rice", kind: "good", title: "多一顆飯糰", item: "飯糰", feed: 25, line: "飯糰放進背包。吃了才補體力。這是遊戲食物，不是餐食建議。" },
+    { id: "walk", kind: "good", title: "早起繞一圈", xp: 4, stamina: 8, line: "走一圈補一點遊戲體力。這不是訓練菜單。" },
+    { id: "notice", kind: "good", title: "公告欄多看一眼", xp: 4, line: "先看公告再決定。遊戲經驗，不是獎勵金。" },
+    { id: "cat", kind: "good", title: "小貓在門口打滾", coins: 6, line: "心情好沒有變成保單。金幣是遊戲值。" },
+    { id: "stamp", kind: "good", title: "文件蓋了章", xp: 3, line: "文件留一份，之後才對得起來。經驗是遊戲值。" },
+    { id: "notes", kind: "good", title: "交接筆記寫完", xp: 6, line: "服務要寫得下一位同事看得懂。這是遊戲經驗，不是績效獎金。" },
+    { id: "sun", kind: "good", title: "晴天把被子曬乾", coins: 5, line: "天氣好只是今天的事。金幣是遊戲值，不是收益。" },
+    { id: "yard", kind: "good", title: "運動角正好空著", stamina: 10, line: "空檔補一點遊戲體力。補滿才能再去探索。" },
+    { id: "pavilion", kind: "good", title: "亭子躲過一陣雨", coins: 4, line: "躲雨是當下的安排。住宅約定不會因為躲過了就自動變大。" },
+    { id: "receipt", kind: "good", title: "舊收據收進夾子", xp: 5, line: "收據先收好。有沒有在給付範圍裡，還是要對條款。" },
+    { id: "radio", kind: "good", title: "廣播聽完一則", xp: 4, line: "廣播只把概念分開。遊戲經驗，不推薦商品。" },
+    { id: "fruit", kind: "good", title: "鄰居分一顆水果", item: "水果", feed: 12, line: "水果放進背包。吃了才補體力。這是遊戲點心。" },
+    { id: "scooter", kind: "risk", cover: "accident", title: "機車輕擦", loss: 22, line: "擦撞先分人的傷害和車的損傷。這次只算人的擦傷，對的是意外練習。" },
+    { id: "ward", kind: "risk", cover: "medical", title: "住院一天", loss: 28, line: "住院不會讓每一筆花費都回來。這次用醫療練習比較自己付和只付自負額。" },
+    { id: "leak", kind: "risk", cover: "home", title: "廚房漏水", loss: 26, line: "漏水不一定寫在火災約定裡。這次用住宅練習把這一筆簡化，真實仍要看條款有沒有列這項。" },
+    { id: "door", kind: "risk", cover: "auto", title: "車門刮到", loss: 24, line: "自己的車體和別人的損害常常分開約定。這次只算自己的車門。" },
+    { id: "stairs", kind: "risk", cover: "accident", title: "樓梯扭到腳", loss: 16, line: "扭傷要先看是不是契約裡的意外。疾病和意外的定義通常分開。" },
+    { id: "clinic", kind: "risk", cover: "medical", title: "門診自費", loss: 18, line: "自費只表示這一筆沒有被其他制度付。商業契約還要看有沒有把項目寫進去。" },
+    { id: "balcony", kind: "risk", cover: "home", title: "陽台滲水", loss: 20, line: "滲水和火災是不同事故。沒寫進住宅約定的，不會因為發生了就算有。" },
+    { id: "pillar", kind: "risk", cover: "auto", title: "停車擦到柱子", loss: 15, line: "自己去撞到的車體，要看有沒有車體約定。不會因為有責任保險就自動含進去。" },
+    { id: "dog", kind: "risk", cover: "accident", title: "閃狗時跌倒", loss: 20, line: "跌倒先看原因和契約怎麼定義意外。這次只用意外練習來比較。" },
+    { id: "er", kind: "risk", cover: "medical", title: "急診觀察", loss: 24, line: "急診、觀察和住院的費用定義常常不同。這次只練習其中一筆。" },
+    { id: "pipe", kind: "risk", cover: "home", title: "浴室管線", loss: 22, line: "管線漏水要看住宅約定有沒有列這一項，不是家裡進水就一定算。" },
+    { id: "mirror", kind: "risk", cover: "auto", title: "後照鏡被撞掉", loss: 14, line: "強制責任著重人的傷害。零件不會因為有那張就自動算進來，這次用車險練習。" },
+    { id: "cut", kind: "risk", cover: "accident", title: "切菜劃到手", loss: 12, line: "小傷也要對意外的定義。這次是遊戲裡的一筆花費，不是就醫建議。" },
+    { id: "night", kind: "risk", cover: "medical", title: "夜裡去看診", loss: 20, line: "夜間看診不會自動比白天多賠。有沒有這一項，看醫療約定怎麼寫。" },
+    { id: "ceiling", kind: "risk", cover: "home", title: "天花板水漬", loss: 18, line: "水漬和火災要分開看。住宅練習只把這次的遊戲花費簡化成自負額。" },
+    { id: "chase", kind: "risk", cover: "auto", title: "巷口追撞", loss: 28, line: "追撞先分開人、對方的車、自己的車。這次只處理自己的車這一筆遊戲費用。" },
+    { id: "strain", kind: "risk", cover: "accident", title: "熱身拉傷", loss: 16, line: "拉傷不會自動同時啟動醫療和意外。這次只對意外練習。" },
+    { id: "cold", kind: "risk", cover: "medical", title: "感冒去看診", loss: 14, line: "看病的花費先自己墊。有醫療練習時，這次遊戲只扣自負額，真實還要對項目和上限。" }
+  ];
+
+  window.HEAN_CARDS = { deck: deck };
+})();
