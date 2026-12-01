@@ -947,6 +947,7 @@ body.ui-busy .toast { visibility: hidden; }
 .verdict.miss { color: #7a5344; }
 
 .best-line, .explain { margin: 8px 0 0; }
+.source-note { color: var(--secondary); }
 
 .tip {
   margin-top: 12px;
