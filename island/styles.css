@@ -949,6 +949,28 @@ body.ui-busy .toast { visibility: hidden; }
 .best-line, .explain { margin: 8px 0 0; }
 .source-note { color: var(--secondary); }
 
+.pwa-hint {
+  position: absolute;
+  z-index: 8;
+  left: 8px;
+  right: 8px;
+  bottom: 112px;
+  background: rgba(255, 253, 249, 0.97);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.pwa-hint p { margin: 0 0 6px; }
+.pwa-hint button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #fffdf9;
+  padding: 8px 16px;
+}
+
 .tip {
   margin-top: 12px;
   background: #f8f1e4;

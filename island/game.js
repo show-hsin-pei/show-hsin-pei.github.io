@@ -1,6 +1,6 @@
 (function () {
-  const VERSION = "4.3.1";
-  const UPDATED = "2026年12月1日";
+  const VERSION = "4.4";
+  const UPDATED = "2026年12月3日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
   const AVATAR_ORIGIN = "https://island-avatars.bn-lovestar.workers.dev";
@@ -3058,6 +3058,8 @@
     showToast("往下方的門走出去，就是小鎮。這句進了小鎮就會收起來。");
     grantDaily();
     loadPaper();
+    registerIslandWorker();
+    showPwaHint();
     if (state.music) startMusic();
     if (window.HEAN_ART && window.HEAN_ART.pump) window.HEAN_ART.pump();
     if (!loopStarted) {
@@ -3547,6 +3549,7 @@
     wrap.appendChild(nav);
     wrap.appendChild(detail);
     wrap.appendChild(listEl);
+    wrap.appendChild(button("新聞判賠小測驗", "primary", openNewsQuiz));
     fillFacility("小鎮新聞", [wrap], "關電視");
   }
 
@@ -3885,7 +3888,8 @@
     medical: { name: "醫療練習", premium: 4, deductible: 6, sellers: ["暖禾人壽", "青畦人壽", "拾穗人壽", "暮嵐人壽"] },
     accident: { name: "意外練習", premium: 3, deductible: 5, sellers: ["澄川產物"] },
     home: { name: "住宅練習", premium: 3, deductible: 8, sellers: ["石橋產物"] },
-    auto: { name: "車險練習", premium: 4, deductible: 6, sellers: ["岸蒲產物"] }
+    auto: { name: "車險練習", premium: 4, deductible: 6, sellers: ["岸蒲產物"] },
+    weather: { name: "天氣指數練習", premium: 3, deductible: 4, sellers: [] }
   };
   const LIFE_EVENTS = [
     { id: "ill", cover: "medical", title: "有點不舒服", full: 24, line: "看病的花費先自己墊。練習中的醫療約定這次只扣自負額。真實契約還要對條款裡的費用、上限和除外，不是看診就一定回來。" },
@@ -4757,8 +4761,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.3.1";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.3.1";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.4";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.4";
         document.getElementById("gender-pick").hidden = false;
       });
     });
@@ -4920,6 +4924,12 @@
     document.getElementById("btn-board").addEventListener("click", openBoard);
     document.getElementById("btn-sop").addEventListener("click", openSop);
     document.getElementById("paper-ticker").addEventListener("click", openPaperToday);
+    const pwaDismiss = document.getElementById("pwa-dismiss");
+    if (pwaDismiss) pwaDismiss.addEventListener("click", function () {
+      const hint = document.getElementById("pwa-hint");
+      if (hint) hint.hidden = true;
+      try { localStorage.setItem("hean-pwa-hint", "1"); } catch (err) { /* 記不住就下次再提示 */ }
+    });
     document.getElementById("btn-badges").addEventListener("click", openBadges);
     document.getElementById("btn-guide").addEventListener("click", openGuide);
     document.getElementById("btn-library").addEventListener("click", openLibrary);
@@ -5788,14 +5798,32 @@
     if (!deck.length) return null;
     const data = bag();
     if (data.cardDay === day && data.cardId) {
-      const kept = deck.filter(function (card) { return card.id === data.cardId; })[0];
+      const kept = deck.filter(function (card) { return card.id === data.cardId; })[0] || weatherById(data.cardId);
       if (kept) return kept;
     }
     if (debugCardId) {
       const forced = deck.filter(function (card) { return card.id === debugCardId; })[0];
       if (forced) return forced;
     }
+    const month = Number(String(day).slice(5, 7));
+    const weather = weatherCardFor(day, month);
+    if (weather) return weather;
     return deck[dayNumber(day) % deck.length];
+  }
+
+  function weatherById(id) {
+    const all = WINTER_CARDS.concat(TYPHOON_CARDS);
+    return all.filter(function (card) { return card.id === id; })[0] || null;
+  }
+
+  function weatherCardFor(day, month) {
+    const winter = month === 12 || month === 1 || month === 2;
+    const typhoonSeason = month >= 6 && month <= 10;
+    if (!winter && !typhoonSeason) return null;
+    const n = dayNumber(day);
+    if (typhoonSeason && n % 2 !== 0) return null;
+    const cards = winter ? WINTER_CARDS : TYPHOON_CARDS;
+    return cards[n % cards.length];
   }
 
   function openEventCard() {
@@ -5877,8 +5905,31 @@
       nodes.push(compare);
     }
     nodes.push(para(note));
+    if (card.disclaimer) nodes.push(para(card.disclaimer));
+    if (card.cover === "weather" && !policiesOf().weather) {
+      nodes.push(button("參加天氣指數練習", "primary", joinWeatherCover));
+    }
     nodes.push(para("一天一張。不推薦真實商品，不承諾報酬，也不教節稅。實際是否給付，以保單條款為準。"));
     fillFacility(card.title, nodes);
+  }
+
+  const WINTER_CARDS = [
+    { id: "cold-wave", kind: "risk", cover: "weather", title: "寒流指數", loss: 20, line: "遊戲裡的氣溫低於事先寫好的指數。天氣參數型看的是溫度這種客觀數字，不是派人來估損失。", disclaimer: "指數、溫度和金額都是遊戲值。公司是虛構的。不推薦真實商品，也不保證給付。" },
+    { id: "heavy-rain", kind: "risk", cover: "weather", title: "豪雨指數", loss: 22, line: "遊戲裡的雨量高過事先寫好的指數。參數型是雨量達標就討論給付，不是先鑑定家裡壞了多少。", disclaimer: "雨量和金額都是遊戲值。公司是虛構的。住宅火災不會因為下雨就自動變成有這項。" }
+  ];
+  const TYPHOON_CARDS = [
+    { id: "typhoon-index", kind: "risk", cover: "weather", title: "颱風指數", loss: 26, line: "遊戲裡的風力指數達標。參數型看的是事先約定的風力或雨量，不是等勘損完才知道有沒有這一格。", disclaimer: "這是颱風季的遊戲練習。數字是遊戲值。不推薦真實商品，也不保證給付。" }
+  ];
+
+  function joinWeatherCover() {
+    if (policiesOf().weather) {
+      showToast("已經有天氣指數練習。");
+      return;
+    }
+    policiesOf().weather = true;
+    noteMoney("out", "參加天氣指數練習", 0);
+    save();
+    showReward("已參加天氣指數練習。之後每個小鎮日扣遊戲保費 3 枚。指數達標時只付自負額。數字是遊戲值。");
   }
 
   let paperDays = null;
@@ -6030,6 +6081,91 @@
     return link;
   }
 
+  const CLAIM_COPY = {
+    accident: { answer: "意外險", prompt: "今天的日報碰到外來突發的受傷。若是自己因為外來事故受傷，比較可能先對上哪一類？", why: "意外約定看的是非疾病引起的外來事故。生病、別人的責任和旅遊期間，常常要分開看。這是觀念練習，不推薦商品，也不保證給付。" },
+    medical: { answer: "醫療險", prompt: "今天的日報碰到就醫。若是自己住院或看病的治療費，比較可能先對上哪一類？", why: "醫療約定看的是疾病或治療的花費，不是每一筆自費都會進來。這是觀念練習，不推薦商品，也不保證給付。" },
+    liability: { answer: "責任險", prompt: "今天的日報碰到要對別人負責的損害。若是依法要賠別人，比較可能先對上哪一類？", why: "責任約定通常處理對他人的責任，不是把自己的看病一起包進來。這是觀念練習，不推薦商品，也不保證給付。" },
+    property: { answer: "產險", prompt: "今天的日報碰到房子、車子或財物。若是這些東西的約定事故，比較可能先對上哪一類？", why: "產險常把火災、車體或特定災害分開寫。沒寫的原因不會因為發生了就算有。這是觀念練習，不推薦商品。" },
+    travel: { answer: "旅平險", prompt: "今天的日報碰到出門遠行。若是旅遊期間的約定事故，比較可能先對上哪一類？", why: "旅遊期間的約定通常只在那段行程裡。平常在家發生的事，不會因為有一張旅遊約定就自動算進去。這是觀念練習。" },
+    none: { answer: "不在保障範圍", prompt: "今天的日報比較像投資、稅務或制度消息。這件事本身比較接近哪一種？", why: "不是每一則新聞都對得上意外、醫療、責任、產險或旅遊。沒寫進契約的事，不會因為上了新聞就變成給付。這是觀念練習，不教節稅，也不推薦商品。" }
+  };
+
+  function classifyTitle(title) {
+    const text = title || "";
+    if (/旅遊|出國|航班|海外|護照|轉機/.test(text)) return "travel";
+    if (/責任|公共意外|賠償他人/.test(text)) return "liability";
+    if (/火災|淹|颱|豪雨|房屋|住宅|車體|地震|漏水/.test(text)) return "property";
+    if (/車禍|機車|跌倒|骨折|意外/.test(text)) return "accident";
+    if (/住院|門診|手術|醫療|癌症|健保|看病|看護/.test(text)) return "medical";
+    return "none";
+  }
+
+  function newsQuizzes() {
+    const days = paperDays || [];
+    if (!days.length) return [];
+    const latest = days[days.length - 1];
+    const titles = (latest.titles || []).slice(0, 6);
+    const picked = [];
+    const seen = {};
+    titles.forEach(function (item) {
+      if (picked.length >= 3) return;
+      const key = classifyTitle(item.title);
+      if (seen[key] && picked.length) return;
+      seen[key] = true;
+      const copy = CLAIM_COPY[key];
+      picked.push({ answer: copy.answer, prompt: copy.prompt, why: copy.why });
+    });
+    return picked.slice(0, 3);
+  }
+
+  function openNewsQuiz() {
+    const pack = newsQuizzes();
+    if (!pack.length) {
+      fillFacility("新聞判賠小測驗", [
+        para("今天還沒讀到日報，小測驗先休息。"),
+        para("這是觀念練習。不推薦商品，不點名真實公司，也不保證給付。")
+      ]);
+      return;
+    }
+    askNewsQuiz(pack, 0, 0);
+  }
+
+  function askNewsQuiz(pack, index, correct) {
+    if (index >= pack.length) {
+      const today = taipeiDate();
+      const data = bag();
+      let reward = "今天的判賠小測驗做過了。沒有再給遊戲幣。";
+      if (data.newsQuizDay !== today) {
+        data.newsQuizDay = today;
+        const coins = correct * 6;
+        const xp = correct * 3;
+        if (coins) earnCash(coins, "判賠小測驗");
+        state.xp[role] = (state.xp[role] || 0) + xp;
+        save();
+        renderHud();
+        reward = "答對 " + correct + "／" + pack.length + "。遊戲金幣 +" + coins + "、遊戲經驗 +" + xp + "。一天一次。數字是遊戲值，不能換成錢。";
+      }
+      fillFacility("判賠結果", [
+        para(reward),
+        para("類型只幫你把原因分開。實際是否給付，以保單條款為準。不推薦商品。")
+      ]);
+      return;
+    }
+    const quiz = pack[index];
+    const nodes = [para("第 " + (index + 1) + "／" + pack.length + " 題"), para(quiz.prompt)];
+    ["意外險", "醫療險", "責任險", "產險", "旅平險", "不在保障範圍"].forEach(function (name) {
+      nodes.push(button(name, "option", function () {
+        const good = name === quiz.answer;
+        fillFacility(good ? "這類比較接近" : "先換一類看", [
+          para(good ? "方向對了。" : "這次比較接近「" + quiz.answer + "」。"),
+          para(quiz.why),
+          button("下一題", "primary", function () { askNewsQuiz(pack, index + 1, correct + (good ? 1 : 0)); })
+        ]);
+      }));
+    });
+    fillFacility("新聞判賠小測驗", nodes);
+  }
+
   function openPaperToday() {
     const today = taipeiDate();
     const day = (paperDays || []).filter(function (item) { return item.date === today; })[0];
@@ -6037,7 +6173,8 @@
     const nodes = [para(grantRead("today")), para("今天的日報標題。點了會打開專欄，專欄不會連回這座小鎮。")];
     if (!items.length) nodes.push(para("今天還沒讀到標題。"));
     items.forEach(function (item) { nodes.push(paperLink(item)); });
-    nodes.push(button("看七日週報", "primary", openPaperWeek));
+    nodes.push(button("新聞判賠小測驗", "primary", openNewsQuiz));
+    nodes.push(button("看七日週報", "ghost", openPaperWeek));
     nodes.push(para("不推薦商品，不承諾報酬，也不教節稅。"));
     fillFacility("今日日報", nodes);
   }
@@ -7067,6 +7204,21 @@
     musicBtn.setAttribute("aria-pressed", state.music ? "true" : "false");
   }
 
+  function registerIslandWorker() {
+    if (!navigator.serviceWorker) return;
+    if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+
+  function showPwaHint() {
+    const hint = document.getElementById("pwa-hint");
+    if (!hint) return;
+    try {
+      if (localStorage.getItem("hean-pwa-hint") === "1") return;
+    } catch (err) { return; }
+    hint.hidden = false;
+  }
+
   window.HEAN_GENDER = function (who) { return genderOf(who); };
   const debugMode = /(?:\?|&)debug(?:=|&|$)/.test(location.search);
   if (debugMode) window.__hean = {
@@ -7129,6 +7281,7 @@
     openSop: openSop,
     openPaperWeek: openPaperWeek,
     openPaperToday: openPaperToday,
+    openNewsQuiz: openNewsQuiz,
     openBoard: openBoard,
     openCensus: openCensus,
     offerExtend: offerExtend,

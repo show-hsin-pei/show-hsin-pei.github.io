@@ -2,6 +2,7 @@
 // 部署時只從 process.env.CLOUDFLARE_API_TOKEN 讀憑證，不要把 token 寫進這個檔案，也不要印出來。
 // 既有路徑：POST /avatar、GET /avatars、DELETE /avatar/:id、GET /health。
 // 新增路徑：POST /score、GET /board、GET /census。D1 綁定名稱是 DB；沒有 D1 時用記憶體，重啟後會清掉。
+// 已部署的排程是 cron「0 16 * * *」（台北時間每天 0 點）。scheduled 會刪掉 7 天沒更新的分身。這個檔案只對齊程式，不在這裡部署，也不讀取任何密鑰。
 
 const BOARDS = {
   quiz: 5000,
@@ -156,7 +157,21 @@ async function census(env) {
   return counts;
 }
 
+async function purgeOldAvatars(env) {
+  const cutoff = Date.now() - 7 * 86400000;
+  if (env && env.DB) {
+    await env.DB.prepare("DELETE FROM avatars WHERE last_seen < ?1").bind(cutoff).run();
+    return;
+  }
+  memory.avatars.forEach(function (row, id) {
+    if (!row || row.last_seen < cutoff) memory.avatars.delete(id);
+  });
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(purgeOldAvatars(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
