@@ -1113,9 +1113,11 @@ body.font-xl { font-size: 21px; }
 
 .rotate-hint { bottom: auto; top: 132px; }
 
+.status > span { white-space: nowrap; }
+
 body.landscape .status {
-  flex-wrap: nowrap;
-  overflow: auto;
+  flex-wrap: wrap;
+  overflow: hidden;
   font-size: 12px;
 }
 
