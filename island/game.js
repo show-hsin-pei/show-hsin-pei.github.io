@@ -1,6 +1,6 @@
 (function () {
-  const VERSION = "4.4";
-  const UPDATED = "2026年12月3日";
+  const VERSION = "4.4.1";
+  const UPDATED = "2026年12月4日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
   const AVATAR_ORIGIN = "https://island-avatars.bn-lovestar.workers.dev";
@@ -1161,6 +1161,7 @@
       drawShutters();
       drawTownMarks();
       drawLife();
+      drawLandAmbience();
       drawFog();
       if (showSolids) drawSolidOverlay();
     } else {
@@ -1346,36 +1347,277 @@
     pen.restore();
   }
 
+  function isWinterMonth() {
+    const month = Number(String(taipeiDate()).slice(5, 7));
+    return month === 12 || month === 1 || month === 2;
+  }
+
   function drawNewLands(ctx) {
     const g = ctx || pen;
+    const winter = isWinterMonth();
     g.save();
-    g.fillStyle = "#d5e2b4";
-    g.fillRect(2400, 430, 680, 140);
-    g.fillStyle = "#e7d7bc";
-    g.fillRect(2100, 560, 1020, 60);
-    g.fillRect(2140, 1500, 980, 64);
-    g.fillRect(900, 1820, 70, 360);
-    g.fillRect(860, 2100, 820, 64);
-    g.fillStyle = "#c9d7a4";
-    for (let i = 0; i < 6; i++) g.fillRect(2420 + (i % 3) * 180, 440 + Math.floor(i / 3) * 60, 150, 40);
-    shed(g, 2580, 430, 150, 110, "#b98362");
-    shed(g, 2860, 420, 190, 120, "#c4a36a");
+    drawFarmLand(g, winter);
+    drawForestEdge(g, winter);
+    drawHarborLand(g, winter);
+    g.restore();
+  }
+
+  function drawPlot(g, x, y, w, h, color) {
+    g.fillStyle = "rgba(120, 92, 58, 0.18)";
+    g.fillRect(x, y, w, h);
+    g.fillStyle = color;
+    for (let i = 6; i < w - 4; i += 10) g.fillRect(x + i, y + 6, 4, h - 12);
+  }
+
+  function drawFenceRun(g, x, y, length) {
+    g.strokeStyle = "#8d6b45";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + length, y);
+    g.stroke();
+    g.fillStyle = "#a67c52";
+    for (let i = 0; i <= length; i += 28) g.fillRect(x + i, y - 8, 3, 14);
+  }
+
+  function drawRoof(g, x, y, w, h, color, winter) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(x - 6, y + h * 0.38);
+    g.lineTo(x + w * 0.5, y + 2);
+    g.lineTo(x + w + 6, y + h * 0.38);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "rgba(90, 60, 30, 0.25)";
+    g.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      g.beginPath();
+      g.moveTo(x + (w * 0.5 - 6) * t, y + 2 + (h * 0.36) * t);
+      g.lineTo(x + w - (w * 0.5 - 6) * t, y + 2 + (h * 0.36) * t);
+      g.stroke();
+    }
+    if (winter) {
+      g.fillStyle = "rgba(255, 253, 249, 0.72)";
+      g.fillRect(x + 8, y + 4, w * 0.35, 4);
+    }
+  }
+
+  function drawBarn(g, x, y, w, h, winter) {
+    drawRoof(g, x, y, w, h, "#b98362", winter);
+    g.fillStyle = "#fff6ea";
+    g.fillRect(x, y + h * 0.36, w, h * 0.64);
+    g.strokeStyle = "#e4d3b4";
+    g.strokeRect(x + 0.5, y + h * 0.36 + 0.5, w - 1, h * 0.64 - 1);
+    g.fillStyle = "#f4ead8";
+    g.fillRect(x + 12, y + h * 0.48, 22, 16);
+    g.fillRect(x + w - 36, y + h * 0.48, 22, 16);
+    g.fillStyle = "#7a4e32";
+    g.fillRect(x + w / 2 - 11, y + h - 28, 22, 28);
+    g.fillStyle = "#5c4636";
+    g.font = "700 13px " + FONT;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("穀倉", x + w / 2, y + h * 0.42);
+  }
+
+  function drawCoop(g, x, y, w, h, winter) {
+    drawRoof(g, x, y, w, h, "#c4a36a", winter);
+    g.fillStyle = "#fffaf3";
+    g.fillRect(x, y + h * 0.34, w, h * 0.66);
+    g.fillStyle = "#d7e4ea";
+    g.fillRect(x + 16, y + h * 0.46, 28, 18);
+    g.fillRect(x + w - 48, y + h * 0.46, 28, 18);
+    g.fillStyle = "#8d6b45";
+    g.fillRect(x + w / 2 - 12, y + h - 30, 24, 30);
     g.fillStyle = "#6f8f62";
+    g.fillRect(x, y + h - 8, w, 8);
+    g.fillStyle = "#5c4636";
+    g.font = "700 14px " + FONT;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("農會", x + w / 2, y + h * 0.4);
+  }
+
+  function drawScarecrow(g, x, y, winter) {
+    g.strokeStyle = "#8d6b45";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(x, y + 28);
+    g.lineTo(x, y - 18);
+    g.moveTo(x - 16, y - 2);
+    g.lineTo(x + 16, y - 2);
+    g.stroke();
+    g.fillStyle = "#f4d7b0";
+    g.beginPath();
+    g.arc(x, y - 24, 7, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = winter ? "#f7f1e6" : "#c4554a";
+    g.fillRect(x - 10, y - 8, 20, 16);
+    g.fillStyle = "#5c4636";
+    g.fillRect(x - 8, y - 30, 16, 4);
+  }
+
+  function drawFarmLand(g, winter) {
+    g.fillStyle = winter ? "#e6dcc4" : "#d7e4b8";
+    g.fillRect(2360, 400, 760, 560);
+    g.fillStyle = "#ead7b4";
+    g.fillRect(2100, 548, 1020, 72);
+    g.strokeStyle = "rgba(140, 106, 64, 0.28)";
+    g.strokeRect(2100.5, 548.5, 1019, 71);
+    const stages = winter ? ["#7d8f58", "#e6c36a", "#c4a36a"] : ["#7f9a5c", "#e0c15a", "#5f8a52"];
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 4; col++) drawPlot(g, 2396 + col * 175, 414 + row * 62, 150, 46, stages[(row + col) % 3]);
+    }
+    for (let col = 0; col < 4; col++) {
+      drawPlot(g, 2410 + col * 165, 690, 140, 64, stages[col % 3]);
+      drawPlot(g, 2410 + col * 165, 790, 140, 64, stages[(col + 1) % 3]);
+    }
+    drawFenceRun(g, 2380, 660, 720);
+    drawFenceRun(g, 2380, 930, 720);
+    drawScarecrow(g, 2488, 748, winter);
+    drawBarn(g, 2580, 430, 150, 110, winter);
+    drawCoop(g, 2860, 420, 190, 120, winter);
+  }
+
+  function drawForestEdge(g, winter) {
+    g.fillStyle = "#ead7b4";
+    g.fillRect(2140, 1500, 980, 64);
+    g.fillStyle = winter ? "#8aa07a" : "#6f8f62";
     [[2500, 1360], [2700, 1480], [2920, 1360], [3040, 1600], [2480, 1680]].forEach(function (p) {
       g.beginPath();
-      g.arc(p[0], p[1], 28, 0, Math.PI * 2);
+      g.arc(p[0], p[1], 26, 0, Math.PI * 2);
       g.fill();
+      g.fillStyle = winter ? "#c9d4bc" : "#8eaf78";
+      g.beginPath();
+      g.arc(p[0] - 6, p[1] - 8, 10, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = winter ? "#8aa07a" : "#6f8f62";
     });
-    shed(g, 2680, 1320, 130, 100, "#6f8f62");
-    g.fillStyle = "rgba(120, 160, 176, 0.55)";
+    drawRoof(g, 2680, 1320, 130, 100, "#6f8f62", winter);
+    g.fillStyle = "#f4f7f2";
+    g.fillRect(2680, 1320 + 36, 130, 64);
+    g.fillStyle = "#7a4e32";
+    g.fillRect(2680 + 54, 1320 + 74, 22, 26);
+    g.fillStyle = "#5c4636";
+    g.font = "700 12px " + FONT;
+    g.textAlign = "center";
+    g.fillText("杉徑", 2680 + 65, 1320 + 48);
+  }
+
+  function drawMarket(g, x, y, w, h, winter) {
+    drawRoof(g, x, y, w, h, "#6d90a0", winter);
+    g.fillStyle = "#f7f4ee";
+    g.fillRect(x, y + h * 0.36, w, h * 0.64);
+    g.fillStyle = "#d7e4ea";
+    g.fillRect(x + 14, y + h * 0.48, 26, 16);
+    g.fillStyle = "#7a4e32";
+    g.fillRect(x + w / 2 - 10, y + h - 26, 20, 26);
+    g.fillStyle = "#5c4636";
+    g.font = "700 13px " + FONT;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("魚市", x + w / 2, y + h * 0.44);
+  }
+
+  function drawHarborLand(g, winter) {
+    g.fillStyle = winter ? "#efe6d4" : "#f4e7d0";
+    g.fillRect(820, 2040, 900, 520);
+    g.fillStyle = "#ead7b4";
+    g.fillRect(860, 2100, 820, 64);
+    g.fillStyle = "#e7d3b0";
+    g.fillRect(900, 2164, 760, 90);
+    const water = g.createRadialGradient(1400, 2430, 8, 1400, 2430, 230);
+    water.addColorStop(0, winter ? "#b7cdd4" : "#8ec0cf");
+    water.addColorStop(1, winter ? "#7f9eab" : "#5d92a8");
+    g.fillStyle = water;
     g.beginPath();
-    g.ellipse(1400, 2360, 280, 90, 0, 0, Math.PI * 2);
+    g.ellipse(1400, 2430, 240, 48, 0, 0, Math.PI * 2);
     g.fill();
-    shed(g, 1180, 2240, 160, 100, "#6d90a0");
+    g.strokeStyle = "rgba(255, 253, 249, 0.75)";
+    g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = "#c4a36a";
+    for (let i = 0; i < 8; i++) g.fillRect(1240 + i * 18, 2336, 14, 52);
     g.fillStyle = "#8d6b45";
-    g.fillRect(1320, 2320, 46, 10);
-    g.fillRect(1500, 2300, 54, 10);
-    g.restore();
+    g.fillRect(1236, 2352, 150, 6);
+    g.fillStyle = "#a67c52";
+    g.beginPath();
+    g.ellipse(1328, 2424, 28, 8, -0.2, 0, Math.PI * 2);
+    g.ellipse(1510, 2436, 34, 9, 0.15, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#5c4636";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(1090, 2268);
+    g.quadraticCurveTo(1140, 2290, 1168, 2272);
+    g.stroke();
+    g.fillStyle = "#c4a36a";
+    g.fillRect(1088, 2216, 18, 14);
+    g.fillRect(1112, 2224, 16, 12);
+    drawMarket(g, 1180, 2240, 160, 100, winter);
+    g.fillStyle = "#f7f1e6";
+    g.fillRect(1564, 2124, 22, 70);
+    g.fillStyle = "#c4554a";
+    g.beginPath();
+    g.moveTo(1548, 2124);
+    g.lineTo(1575, 2104);
+    g.lineTo(1602, 2124);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#5c4636";
+    g.fillRect(1572, 2148, 6, 8);
+    if (winter) {
+      g.fillStyle = "rgba(255, 253, 249, 0.55)";
+      g.fillRect(1568, 2148, 18, 6);
+    }
+  }
+
+  function drawLandAmbience() {
+    if (area !== "town" || backdropMode() !== "map") return;
+    const winter = isWinterMonth();
+    pen.save();
+    if (!reduceMotion) {
+      pen.strokeStyle = "rgba(255, 253, 249, 0.6)";
+      pen.lineWidth = 1.2;
+      for (let i = 0; i < 3; i++) {
+        const y = 2414 + i * 10;
+        const shift = Math.sin(time * 1.5 + i) * 10;
+        pen.beginPath();
+        pen.moveTo(1224, y);
+        pen.quadraticCurveTo(1400 + shift, y - 3, 1576, y);
+        pen.stroke();
+      }
+      pen.strokeStyle = "#6a5344";
+      for (let i = 0; i < 2; i++) {
+        const gx = 1260 + i * 200 + Math.sin(time * 0.45 + i) * 20;
+        const gy = 2072 + Math.sin(time * 0.9 + i) * 5;
+        const wing = Math.sin(time * 7 + i);
+        pen.beginPath();
+        pen.moveTo(gx - 6, gy);
+        pen.quadraticCurveTo(gx, gy - 5 * wing, gx + 6, gy);
+        pen.stroke();
+      }
+      pen.strokeStyle = winter ? "#efe6c8" : "#5f8a52";
+      pen.lineWidth = 1.5;
+      for (let i = 0; i < 7; i++) {
+        const x = 2468 + i * 26;
+        const sway = Math.sin(time * 2.1 + i) * 2.2;
+        pen.beginPath();
+        pen.moveTo(x, 754);
+        pen.lineTo(x + sway, 736);
+        pen.stroke();
+      }
+    }
+    if (winter) {
+      pen.fillStyle = "rgba(255, 255, 255, 0.8)";
+      for (let i = 0; i < 28; i++) {
+        const x = 2360 + ((i * 91 + time * 16) % 760);
+        const y = 400 + ((i * 47 + time * 22) % 520);
+        pen.fillRect(x, y, 2, 2);
+      }
+    }
+    pen.restore();
   }
 
   function shed(ctx, x, y, w, h, roof) {
@@ -4761,8 +5003,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.4";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.4";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.4.1";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.4.1";
         document.getElementById("gender-pick").hidden = false;
       });
     });
