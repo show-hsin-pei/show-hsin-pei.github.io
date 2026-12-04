@@ -1113,6 +1113,17 @@ body.font-xl { font-size: 21px; }
 
 .rotate-hint { bottom: auto; top: 132px; }
 
+#scene-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #2a221c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+#scene-fade.on { opacity: 1; }
+
 .status > span { white-space: nowrap; }
 
 body.landscape .status {
