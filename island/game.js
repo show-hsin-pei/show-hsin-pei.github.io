@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = "4.5";
+  const VERSION = "4.5.1";
   const UPDATED = "2026年12月4日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
@@ -41,7 +41,7 @@
     { name: "車行", zone: "商店街", x: 1520, y: 70, w: 200, h: 176, roof: "#c4a36a", wall: "#f3eee6", kind: "garage", door: { x: 1620, y: 368 }, scenarios: [] },
     { name: "寵物店", zone: "商店街", x: 970, y: 590, w: 190, h: 210, roof: "#c48a6a", wall: "#fff6ea", kind: "stall", level: 2, scenarios: ["pet-visit"] },
     { name: "小鎮法院", zone: "公家機關區", x: 640, y: 1288, w: 160, h: 110, roof: "#8d6b45", wall: "#f7f1e8", kind: "office", door: { x: 760, y: 1240 }, scenarios: [] },
-    { name: "蘆灣港亭", zone: "蘆灣", x: 2000, y: 720, w: 180, h: 130, roof: "#6d90a0", wall: "#f2f7f8", kind: "stall", level: 6, door: { x: 2088, y: 832 }, scenarios: [] },
+    { name: "蘆灣港亭", zone: "蘆灣", x: 2148, y: 1004, w: 108, h: 124, roof: "#6d90a0", wall: "#f4f7f4", kind: "stall", level: 6, door: { x: 2202, y: 1156 }, scenarios: [] },
     { name: "事務所", zone: "商店街", x: 1880, y: 500, w: 176, h: 156, roof: "#b98362", wall: "#f6f1e6", kind: "office", card: "office", door: { x: 1988, y: 832 }, scenarios: ["broker-fee", "broker-commission", "broker-conflict", "broker-scope", "term-switch"] },
     { name: "小鎮公所", zone: "公家機關區", x: 1180, y: 500, w: 340, h: 280, roof: "#c4a36a", wall: "#f7f1e8", kind: "office", card: "hall", scenarios: [] },
     { name: "勞工服務站", zone: "公家機關區", x: 1880, y: 860, w: 176, h: 140, roof: "#c4a36a", wall: "#fffaf3", kind: "office", card: "labor", scenarios: [] },
@@ -101,7 +101,7 @@
     { name: "湖畔", level: 5, x: 40, y: 1572, w: 780, h: 360, back: { x: 560, y: 1532 }, enter: { x: 560, y: 1532 } },
     { name: "山上步道", level: 8, x: 1840, y: 1572, w: 440, h: 360, back: { x: 1600, y: 1460 } },
     { name: "蘆灣", level: 6, x: 1920, y: 640, w: 360, h: 360, back: { x: 1795, y: 700 } },
-    { name: "農田區", slug: "farm", level: 5, gate: true, x: 2164, y: 528, w: 72, h: 52, back: { x: 2188, y: 620 }, enter: { x: 2200, y: 554 } },
+    { name: "農田區", slug: "farm", level: 5, gate: true, x: 2172, y: 844, w: 40, h: 44, back: { x: 2184, y: 800 }, enter: { x: 2192, y: 866 } },
     { name: "山林區", slug: "forest", level: 8, x: 2360, y: 1240, w: 760, h: 640, back: { x: 2140, y: 1532 }, enter: { x: 2460, y: 1532 } },
     { name: "港口漁村", slug: "harbor", level: 12, gate: true, x: 1128, y: 1828, w: 88, h: 52, back: { x: 1184, y: 1768 }, enter: { x: 1172, y: 1854 } }
   ];
@@ -163,7 +163,7 @@
   });
   SPOTS.push({ id: "hen", name: "小雞", x: 760, y: 500, animal: true, line: "今天啄過手心了。" });
   SPOTS.push({ id: "fish-river", name: "河邊", x: 480, y: 1532, facility: "fish" });
-  SPOTS.push({ id: "fish-dock", name: "碼頭", x: 2090, y: 860, facility: "fish", zone: "蘆灣" });
+  SPOTS.push({ id: "fish-dock", name: "碼頭", x: 2202, y: 1188, facility: "fish", zone: "蘆灣" });
   [
     ["folk-he", "阿禾", 760, 395],
     ["folk-lu", "小路", 1400, 395],
@@ -191,9 +191,9 @@
   SPOTS.push({ id: "farm-harvest", name: "田裡", x: 485, y: 655, facility: "harvest", zone: "農田區", scene: "farm" });
   SPOTS.push({ id: "forest-guide", name: "杉徑爺爺", x: 2760, y: 1620, facility: "zone-talk", zone: "山林區", topic: "forest" });
   SPOTS.push({ id: "forest-hike", name: "步道口", x: 2920, y: 1532, facility: "hike", zone: "山林區" });
-  SPOTS.push({ id: "harbor-skipper", name: "船頭", x: 968, y: 499, facility: "zone-talk", zone: "港口漁村", topic: "harbor", scene: "harbor" });
-  SPOTS.push({ id: "harbor-aunt", name: "漁村阿姨", x: 725, y: 571, facility: "zone-talk", zone: "港口漁村", topic: "harbor2", scene: "harbor" });
-  SPOTS.push({ id: "harbor-bonus", name: "加釣", x: 1087, y: 547, facility: "harbor-fish", zone: "港口漁村", scene: "harbor" });
+  SPOTS.push({ id: "harbor-skipper", name: "船頭", x: 1000, y: 610, facility: "zone-talk", zone: "港口漁村", topic: "harbor", scene: "harbor" });
+  SPOTS.push({ id: "harbor-aunt", name: "漁村阿姨", x: 726, y: 630, facility: "zone-talk", zone: "港口漁村", topic: "harbor2", scene: "harbor" });
+  SPOTS.push({ id: "harbor-bonus", name: "加釣", x: 1160, y: 560, facility: "harbor-fish", zone: "港口漁村", scene: "harbor" });
   SPOTS.push({ id: "barley-square", name: "麥穗廣場", x: 640, y: 480, facility: "draw" });
   [
     ["hospital", 320, 1460], ["hospital", 640, 1460], ["hospital", 760, 1460], ["hospital", 900, 1460], ["hospital", 1100, 1460],
@@ -250,7 +250,7 @@
     "車行": { x: 1624, y: 208, w: 24, h: 48 },
     "寵物店": { x: 1056, y: 732, w: 30, h: 44 },
     "事務所": { x: 1994, y: 738, w: 72, h: 58 },
-    "蘆灣港亭": { x: 1994, y: 738, w: 72, h: 58 },
+    "蘆灣港亭": { x: 2188, y: 1092, w: 28, h: 36 },
     "小鎮公所": { x: 1372, y: 724, w: 40, h: 54 },
     "勞工服務站": { x: 2006, y: 928, w: 34, h: 48 },
     "暖禾人壽": { x: 1040, y: 1052, w: 32, h: 44 },
@@ -281,7 +281,7 @@
     "車行": { x: 1552, y: 112, w: 168, h: 148 },
     "寵物店": { x: 992, y: 620, w: 156, h: 168 },
     "事務所": { x: 1936, y: 598, w: 214, h: 208 },
-    "蘆灣港亭": { x: 1936, y: 598, w: 214, h: 208 },
+    "蘆灣港亭": { x: 2148, y: 1004, w: 108, h: 120 },
     "小鎮公所": { x: 1212, y: 532, w: 288, h: 246 },
     "勞工服務站": { x: 1972, y: 952, w: 144, h: 124 },
     "暖禾人壽": { x: 992, y: 972, w: 144, h: 108 },
@@ -314,9 +314,10 @@
       scene: "farm",
       zone: "農田區",
       level: 5,
-      post: { x: 2244, y: 536, w: 12, h: 48 },
-      trigger: { x: 2164, y: 528, w: 72, h: 52 },
-      back: { x: 2188, y: 620 },
+      post: { x: 2222, y: 828, w: 14, h: 64 },
+      blocks: [{ x: 2216, y: 828, w: 12, h: 64 }, { x: 2238, y: 828, w: 12, h: 64 }],
+      trigger: { x: 2172, y: 844, w: 40, h: 44 },
+      back: { x: 2184, y: 800 },
       spawn: { x: 210, y: 490 },
       exit: { x: 36, y: 430, w: 12, h: 52 },
       exitTrigger: { x: 78, y: 468, w: 100, h: 52 }
@@ -327,7 +328,8 @@
       scene: "harbor",
       zone: "港口漁村",
       level: 12,
-      post: { x: 1224, y: 1888, w: 12, h: 48 },
+      post: { x: 1172, y: 1896, w: 14, h: 52 },
+      blocks: [{ x: 1132, y: 1904, w: 12, h: 48 }, { x: 1216, y: 1904, w: 12, h: 48 }],
       trigger: { x: 1128, y: 1828, w: 88, h: 52 },
       back: { x: 1184, y: 1768 },
       spawn: { x: 480, y: 230 },
@@ -338,12 +340,12 @@
   const SCENE_BUILDINGS = [
     { name: "青田穀倉", scene: "farm", face: { x: 173, y: 17, w: 276, h: 311 } },
     { name: "青田農會", scene: "farm", face: { x: 576, y: 17, w: 415, h: 329 } },
-    { name: "漁村棚", scene: "harbor", face: { x: 547, y: 275, w: 359, h: 246 } }
+    { name: "漁村棚", scene: "harbor", face: { x: 590, y: 318, w: 260, h: 172 } }
   ];
   const SCENE_SOLIDS = [
     { scene: "farm", x: 173, y: 17, w: 276, h: 311 },
     { scene: "farm", x: 576, y: 17, w: 415, h: 329 },
-    { scene: "harbor", x: 547, y: 275, w: 359, h: 246 },
+    { scene: "harbor", x: 590, y: 318, w: 260, h: 172 },
     { scene: "harbor", x: 1200, y: 289, w: 107, h: 149 }
   ];
   const LEVEL_GO = {
@@ -709,7 +711,10 @@
       if (waterAt(x, y)) return true;
       if (x >= 2312 && y < 1230) return true;
       for (let g = 0; g < GATES.length; g++) {
-        if (inRect(x, y, GATES[g].post, rad)) return true;
+        const blocks = GATES[g].blocks || [GATES[g].post];
+        for (let b = 0; b < blocks.length; b++) {
+          if (inRect(x, y, blocks[b], rad)) return true;
+        }
       }
       const faces = facadeList();
       for (let i = 0; i < faces.length; i++) {
@@ -1051,7 +1056,8 @@
     const landscape = viewW > viewH + 24;
     document.body.classList.toggle("landscape", landscape);
     const rotate = document.getElementById("rotate-hint");
-    if (rotate) rotate.hidden = !landscape;
+    const phoneLandscape = landscape && Math.min(viewW, viewH) <= 520 && window.matchMedia("(pointer: coarse)").matches;
+    if (rotate) rotate.hidden = !phoneLandscape;
     if (area === "farm" || area === "harbor") {
       const box = bounds();
       zoom = Math.max(viewW / box.w, viewH / box.h);
@@ -1181,8 +1187,9 @@
       cam.x = clamp(player.x - spanW / 2, 0, Math.max(0, box.w - spanW));
       cam.y = clamp(player.y - spanH / 2, 0, Math.max(0, box.h - spanH));
     } else if (area === "town") {
-      cam.x = camFocus(player.x, focusX, viewW, box.w);
-      cam.y = camFocus(player.y, focusY, viewH, box.h);
+      const seeForest = player.y > 1240 && player.x > 2100;
+      cam.x = camFocus(player.x, focusX, viewW, seeForest ? WORLD.w : OLD_WORLD.w);
+      cam.y = camFocus(player.y, focusY, viewH, OLD_WORLD.h);
     } else if ((area === "home" || area === "room") && viewW < 760) {
       const pad = roomPad();
       const drawnH = box.h * zoom;
@@ -1321,12 +1328,12 @@
         draw: function () {
           if (s.animal === true && s.id === "dog") drawDog(s.x, s.y);
           else if (s.id === "hen") drawHen(s.x, s.y);
-          else if (s.facility === "fish") drawRod(s.x, s.y);
+          else if (s.facility === "fish") drawFishingStand(s.x, s.y);
           else if (s.animal) drawCat(s.x, s.y);
           else if (s.facility === "chest") drawChest(s.x, s.y, s.id);
           else if (s.facility === "harvest") drawCrop(s.x, s.y);
           else if (s.facility === "hike") drawRod(s.x, s.y);
-          else if (s.facility === "harbor-fish") drawRod(s.x, s.y);
+          else if (s.facility === "harbor-fish") drawFishingStand(s.x, s.y);
           else drawPerson(s.x, s.y, i, false, s.id);
         }
       });
@@ -1498,43 +1505,148 @@
   function drawNewLands(ctx) {
     const g = ctx || pen;
     g.save();
-    drawTownEdge(g);
+    drawMapContinue(g);
+    drawFarmApproach(g);
+    drawHarborApproach(g);
+    drawLuwan(g);
     drawForestEdge(g, isWinterMonth());
     g.restore();
   }
 
-  function drawTownEdge(g) {
-    g.fillStyle = "#e4c48a";
-    g.fillRect(2292, 0, WORLD.w - 2292, 1230);
-    for (let i = 0; i < 70; i++) {
-      const x = 2320 + (i * 83) % (WORLD.w - 2360);
-      const y = 24 + (i * 109) % 1160;
-      const r = 26 + (i % 5) * 7;
-      g.fillStyle = "rgba(90, 70, 40, 0.18)";
-      g.beginPath();
-      g.ellipse(x + 8, y + r * 0.45, r * 0.7, r * 0.28, 0, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = i % 3 === 0 ? "#6d8f58" : "#7fa56a";
-      g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#c5d7a4";
-      g.beginPath();
-      g.arc(x - r * 0.28, y - r * 0.32, r * 0.38, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#8d6b45";
-      g.fillRect(x - 3, y + r * 0.55, 6, 16);
+  function drawMapContinue(g) {
+    const scenes = window.HEAN_ASSETS && window.HEAN_ASSETS.scenes;
+    const map = scenes && scenes.map;
+    if (!map || !map.complete || !map.naturalWidth) return;
+    const sw = 300;
+    const sh = 520;
+    const sx = 1980;
+    const sy = 1420;
+    for (let x = OLD_WORLD.w, n = 0; x < WORLD.w; x += sw, n++) {
+      g.save();
+      if (n % 2) {
+        g.translate(x + sw, 1180);
+        g.scale(-1, 1);
+        g.drawImage(map, sx, sy, sw, sh, 0, 0, sw, sh);
+      } else {
+        g.drawImage(map, sx, sy, sw, sh, x, 1180, sw, sh);
+      }
+      g.restore();
     }
+  }
+
+  function drawFarmApproach(g) {
+    g.fillStyle = "#c9965a";
+    g.beginPath();
+    g.moveTo(2168, 836);
+    g.lineTo(2248, 828);
+    g.lineTo(2248, 900);
+    g.lineTo(2168, 908);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "rgba(110, 78, 42, 0.4)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(2176, 856);
+    g.lineTo(2224, 850);
+    g.moveTo(2176, 884);
+    g.lineTo(2224, 878);
+    g.stroke();
+    g.fillStyle = "#6e8f58";
+    g.beginPath();
+    g.ellipse(2172, 830, 8, 3, 0.2, 0, Math.PI * 2);
+    g.ellipse(2200, 826, 8, 3, -0.1, 0, Math.PI * 2);
+    g.ellipse(2176, 910, 8, 3, 0.1, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#6a4632";
+    g.fillRect(2216, 828, 12, 64);
+    g.fillRect(2238, 828, 12, 64);
+    g.fillRect(2216, 838, 34, 8);
+  }
+
+  function drawHarborApproach(g) {
+    const x = 1136;
+    const y = 1684;
+    const w = 100;
+    const h = 272;
+    g.fillStyle = "rgba(80, 60, 36, 0.2)";
+    g.fillRect(x + 8, y + 10, w, h);
+    g.fillStyle = "#c9a36a";
+    g.fillRect(x, y, w, h);
+    g.strokeStyle = "rgba(92, 62, 36, 0.4)";
+    g.lineWidth = 1;
+    for (let i = 8; i < h; i += 16) {
+      g.beginPath();
+      g.moveTo(x + 2, y + i);
+      g.lineTo(x + w - 2, y + i);
+      g.stroke();
+    }
+    g.fillStyle = "#8d6b45";
+    g.fillRect(x - 8, y, 8, h);
+    g.fillRect(x + w, y, 8, h);
+    for (let i = 0; i < h; i += 42) {
+      g.fillRect(x - 10, y + i, 12, 18);
+      g.fillRect(x + w - 2, y + i, 12, 18);
+    }
+    g.fillRect(1132, 1904, 12, 48);
+    g.fillRect(1216, 1904, 12, 48);
+    g.fillRect(1132, 1912, 96, 8);
+  }
+
+  function drawLuwan(g) {
+    const x = 2148;
+    const y = 1004;
+    const w = 108;
+    const h = 120;
+    g.fillStyle = "rgba(70, 52, 32, 0.2)";
+    g.beginPath();
+    g.ellipse(x + w / 2 + 8, y + h - 6, w * 0.46, 10, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#6d90a0";
+    g.beginPath();
+    g.moveTo(x - 8, y + 46);
+    g.lineTo(x + w / 2, y + 8);
+    g.lineTo(x + w + 8, y + 46);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "rgba(70, 90, 100, 0.35)";
+    g.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      g.beginPath();
+      g.moveTo(x + (w / 2) * t, y + 8 + 38 * t);
+      g.lineTo(x + w - (w / 2) * t, y + 8 + 38 * t);
+      g.stroke();
+    }
+    g.fillStyle = "#f4f7f4";
+    g.fillRect(x, y + 46, w, h - 46);
+    g.fillStyle = "#d7e4ea";
+    g.fillRect(x + 14, y + 62, 22, 16);
+    g.fillRect(x + w - 36, y + 62, 22, 16);
+    g.fillStyle = "#7a4e32";
+    g.fillRect(x + w / 2 - 12, y + h - 32, 24, 32);
+    g.fillStyle = "#b8894e";
+    g.fillRect(2160, 1136, 84, 12);
+    for (let i = 0; i < 5; i++) g.fillRect(2166 + i * 16, 1148, 12, 64);
+    g.fillStyle = "#8d6b45";
+    g.fillRect(2160, 1196, 84, 8);
+    g.fillStyle = "#6d90a0";
+    g.fillRect(2210, 1176, 14, 16);
+    g.strokeStyle = "#5c4636";
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(2216, 1190);
+    g.lineTo(2238, 1160);
+    g.stroke();
   }
 
   function drawBoardSign(post, text, sub) {
     pen.fillStyle = "#6a4632";
     pen.fillRect(post.x, post.y, post.w, post.h);
-    pen.font = "700 14px " + FONT;
+    pen.font = "700 16px " + FONT;
     const label = String(text);
-    const tw = pen.measureText(label).width + 18;
-    const bw = Math.max(86, tw);
-    const bh = sub ? 40 : 26;
+    const tw = pen.measureText(label).width + 22;
+    const bw = Math.max(118, tw);
+    const bh = sub ? 46 : 32;
     const bx = post.x + post.w / 2 - bw / 2;
     const by = post.y - bh + 6;
     roundRect(bx, by, bw, bh, 5);
@@ -1564,7 +1676,7 @@
   function drawSceneLabel(b) {
     const face = b.face;
     const x = face.x + face.w / 2;
-    const y = face.y < 80 ? face.y + face.h * 0.62 : face.y + 18;
+    const y = face.y < 80 ? face.y + face.h * 0.62 : face.y + face.h * 0.34;
     pen.font = "700 15px " + FONT;
     pen.textAlign = "center";
     pen.textBaseline = "middle";
@@ -1589,7 +1701,21 @@
       pen.fillRect(0, 0, box.w, box.h);
     }
     const gate = GATES.filter(function (item) { return item.scene === area; })[0];
-    if (gate) drawBoardSign(gate.exit, "回小鎮", "");
+    if (gate) {
+      if (area === "harbor") {
+        pen.fillStyle = "#c4a36a";
+        pen.fillRect(gate.exit.x - 36, gate.exit.y + 28, 96, 22);
+        pen.strokeStyle = "rgba(92, 62, 36, 0.45)";
+        pen.lineWidth = 1;
+        for (let i = 0; i < 4; i++) {
+          pen.beginPath();
+          pen.moveTo(gate.exit.x - 36, gate.exit.y + 32 + i * 5);
+          pen.lineTo(gate.exit.x + 60, gate.exit.y + 32 + i * 5);
+          pen.stroke();
+        }
+      }
+      drawBoardSign(gate.exit, "回小鎮", "");
+    }
     SCENE_BUILDINGS.forEach(function (b) {
       if (b.scene === area) drawSceneLabel(b);
     });
@@ -1762,17 +1888,6 @@
   function drawForestEdge(g, winter) {
     g.fillStyle = "#ead7b4";
     g.fillRect(2320, 1500, 800, 64);
-    g.fillStyle = winter ? "#8aa07a" : "#6f8f62";
-    [[2500, 1360], [2700, 1480], [2920, 1360], [3040, 1600], [2480, 1680]].forEach(function (p) {
-      g.beginPath();
-      g.arc(p[0], p[1], 26, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = winter ? "#c9d4bc" : "#8eaf78";
-      g.beginPath();
-      g.arc(p[0] - 6, p[1] - 8, 10, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = winter ? "#8aa07a" : "#6f8f62";
-    });
     drawRoof(g, 2680, 1320, 130, 100, "#6f8f62", winter);
     g.fillStyle = "#f4f7f2";
     g.fillRect(2680, 1320 + 36, 130, 64);
@@ -1892,6 +2007,35 @@
     pen.lineTo(x + 14, y - 2);
     pen.lineTo(x + 8, y + 3);
     pen.fill();
+  }
+
+  function drawFishingStand(x, y) {
+    pen.save();
+    pen.translate(x, y);
+    pen.scale(1.7, 1.7);
+    pen.fillStyle = "rgba(60, 42, 24, 0.25)";
+    pen.beginPath();
+    pen.ellipse(0, 6, 16, 5, 0, 0, Math.PI * 2);
+    pen.fill();
+    pen.fillStyle = "#a67c52";
+    pen.fillRect(-16, -8, 16, 12);
+    pen.fillStyle = "#c4a36a";
+    pen.fillRect(-14, -11, 12, 4);
+    pen.fillStyle = "#6d90a0";
+    pen.fillRect(4, -7, 12, 13);
+    pen.strokeStyle = "#5c4636";
+    pen.lineWidth = 2.2;
+    pen.beginPath();
+    pen.moveTo(-2, 2);
+    pen.lineTo(14, -24);
+    pen.stroke();
+    pen.strokeStyle = "rgba(255, 253, 249, 0.75)";
+    pen.lineWidth = 1;
+    pen.beginPath();
+    pen.moveTo(14, -24);
+    pen.lineTo(14, -6);
+    pen.stroke();
+    pen.restore();
   }
 
   function drawRod(x, y) {
@@ -5319,8 +5463,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5.1";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5.1";
         document.getElementById("gender-pick").hidden = false;
       });
     });
