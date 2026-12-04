@@ -45,7 +45,7 @@
     map: make("scenes/map.webp"),
     town: make("scenes/town.webp"),
     farm: make("scenes/farm.webp"),
-    harbor: make("scenes/harbor.webp")
+    harbor: make("scenes/harbor-wide.webp")
   };
   start(scenes.home);
   start(scenes.map);

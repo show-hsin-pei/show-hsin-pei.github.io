@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = "4.4.2";
+  const VERSION = "4.5";
   const UPDATED = "2026年12月4日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
@@ -7,7 +7,7 @@
   const AVATAR_KEYS = { agent_m: 1, agent_f: 1, broker_m: 1, broker_f: 1, client_m: 1, client_f: 1 };
   const KEY = "hean-village-v1";
   const FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "WenQuanYi Micro Hei", sans-serif';
-  const WORLD = { w: 3180, h: 2640 };
+  const WORLD = { w: 3180, h: 1960 };
   const OLD_WORLD = { w: 2300, h: 1960 };
   const CS = 20;
   const SPEED = 150;
@@ -58,10 +58,7 @@
     { name: "公園亭", zone: "公園", x: 1900, y: 40, w: 200, h: 240, roof: "#7f8f78", wall: "#f7f3ea", kind: "stall", level: 3, scenarios: ["park-walk"] },
     { name: "湖畔亭", zone: "湖畔", x: 90, y: 1748, w: 130, h: 100, roof: "#7aa0b0", wall: "#f7f4ee", kind: "house", level: 5, door: { x: 282, y: 1836 }, scenarios: ["lake-rest"] },
     { name: "步道牌", zone: "山上步道", x: 1768, y: 1496, w: 52, h: 86, roof: "#8d6a45", wall: "#f6efe4", kind: "stall", level: 8, door: { x: 2010, y: 1724 }, scenarios: ["trail-sign"] },
-    { name: "青田穀倉", zone: "農田區", x: 2474, y: 339, w: 182, h: 205, roof: "#b98362", wall: "#fff6ea", kind: "stall", level: 5, door: { x: 2565, y: 562 } },
-    { name: "青田農會", zone: "農田區", x: 2740, y: 339, w: 274, h: 217, roof: "#c4a36a", wall: "#fffaf3", kind: "office", level: 5, door: { x: 2877, y: 572 } },
-    { name: "杉徑小屋", zone: "山林區", x: 2680, y: 1320, w: 130, h: 100, roof: "#6f8f62", wall: "#f6f1e6", kind: "stall", level: 8, door: { x: 2745, y: 1440 } },
-    { name: "漁村棚", zone: "港口漁村", x: 1137, y: 2037, w: 241, h: 165, roof: "#6d90a0", wall: "#f4f7f8", kind: "stall", level: 12, door: { x: 1257, y: 2218 } }
+    { name: "杉徑小屋", zone: "山林區", x: 2680, y: 1320, w: 130, h: 100, roof: "#6f8f62", wall: "#f6f1e6", kind: "stall", level: 8, door: { x: 2745, y: 1440 } }
   ];
 
   const PATHS = [
@@ -104,9 +101,9 @@
     { name: "湖畔", level: 5, x: 40, y: 1572, w: 780, h: 360, back: { x: 560, y: 1532 }, enter: { x: 560, y: 1532 } },
     { name: "山上步道", level: 8, x: 1840, y: 1572, w: 440, h: 360, back: { x: 1600, y: 1460 } },
     { name: "蘆灣", level: 6, x: 1920, y: 640, w: 360, h: 360, back: { x: 1795, y: 700 } },
-    { name: "農田區", slug: "farm", level: 5, x: 2360, y: 400, w: 760, h: 560, back: { x: 2100, y: 590 }, enter: { x: 2460, y: 590 } },
+    { name: "農田區", slug: "farm", level: 5, gate: true, x: 2164, y: 528, w: 72, h: 52, back: { x: 2188, y: 620 }, enter: { x: 2200, y: 554 } },
     { name: "山林區", slug: "forest", level: 8, x: 2360, y: 1240, w: 760, h: 640, back: { x: 2140, y: 1532 }, enter: { x: 2460, y: 1532 } },
-    { name: "港口漁村", slug: "harbor", level: 12, x: 820, y: 2040, w: 900, h: 520, back: { x: 935, y: 1880 }, enter: { x: 1100, y: 2120 } }
+    { name: "港口漁村", slug: "harbor", level: 12, gate: true, x: 1128, y: 1828, w: 88, h: 52, back: { x: 1184, y: 1768 }, enter: { x: 1172, y: 1854 } }
   ];
   const LEVEL_XP = [0, 30, 70, 120, 180, 250, 340, 450, 580, 730, 920, 1140];
   const LEVEL_TITLE = ["新鎮民", "認得路", "會看條款", "問得出口", "走得到湖", "蘆灣開放", "客戶簿", "步道熟", "鎮裡熟", "條款熟", "田裡熟", "漁村開"];
@@ -180,20 +177,23 @@
   SPOTS.push({ id: "monthly-issue", name: "月刊問答", x: 560, y: 820, facility: "issue" });
   SPOTS.push({ id: "notice-board", name: "公告欄", x: 760, y: 820, facility: "notice" });
   [
-    ["chest-farm", 2500, 640, "農田區"],
+    ["chest-farm", 212, 473, "農田區"],
     ["chest-forest", 2580, 1532, "山林區"],
-    ["chest-harbor", 1080, 2140, "港口漁村"]
+    ["chest-harbor", 462, 428, "港口漁村"]
   ].forEach(function (item) {
-    SPOTS.push({ id: item[0], name: "寶箱", x: item[1], y: item[2], facility: "chest", zone: item[3] });
+    const scene = item[3] === "農田區" ? "farm" : item[3] === "港口漁村" ? "harbor" : "";
+    const spot = { id: item[0], name: "寶箱", x: item[1], y: item[2], facility: "chest", zone: item[3] };
+    if (scene) spot.scene = scene;
+    SPOTS.push(spot);
   });
-  SPOTS.push({ id: "farm-keeper", name: "田裡阿嬤", x: 2565, y: 640, facility: "zone-talk", zone: "農田區", topic: "farm" });
-  SPOTS.push({ id: "farm-clerk", name: "農會窗口", x: 2877, y: 640, facility: "zone-talk", zone: "農田區", topic: "farm2" });
-  SPOTS.push({ id: "farm-harvest", name: "田裡", x: 2680, y: 760, facility: "harvest", zone: "農田區" });
+  SPOTS.push({ id: "farm-keeper", name: "田裡阿嬤", x: 311, y: 473, facility: "zone-talk", zone: "農田區", topic: "farm", scene: "farm" });
+  SPOTS.push({ id: "farm-clerk", name: "農會窗口", x: 784, y: 473, facility: "zone-talk", zone: "農田區", topic: "farm2", scene: "farm" });
+  SPOTS.push({ id: "farm-harvest", name: "田裡", x: 485, y: 655, facility: "harvest", zone: "農田區", scene: "farm" });
   SPOTS.push({ id: "forest-guide", name: "杉徑爺爺", x: 2760, y: 1620, facility: "zone-talk", zone: "山林區", topic: "forest" });
   SPOTS.push({ id: "forest-hike", name: "步道口", x: 2920, y: 1532, facility: "hike", zone: "山林區" });
-  SPOTS.push({ id: "harbor-skipper", name: "船頭", x: 1420, y: 2188, facility: "zone-talk", zone: "港口漁村", topic: "harbor" });
-  SPOTS.push({ id: "harbor-aunt", name: "漁村阿姨", x: 1257, y: 2236, facility: "zone-talk", zone: "港口漁村", topic: "harbor2" });
-  SPOTS.push({ id: "harbor-bonus", name: "加釣", x: 1500, y: 2220, facility: "harbor-fish", zone: "港口漁村" });
+  SPOTS.push({ id: "harbor-skipper", name: "船頭", x: 968, y: 499, facility: "zone-talk", zone: "港口漁村", topic: "harbor", scene: "harbor" });
+  SPOTS.push({ id: "harbor-aunt", name: "漁村阿姨", x: 725, y: 571, facility: "zone-talk", zone: "港口漁村", topic: "harbor2", scene: "harbor" });
+  SPOTS.push({ id: "harbor-bonus", name: "加釣", x: 1087, y: 547, facility: "harbor-fish", zone: "港口漁村", scene: "harbor" });
   SPOTS.push({ id: "barley-square", name: "麥穗廣場", x: 640, y: 480, facility: "draw" });
   [
     ["hospital", 320, 1460], ["hospital", 640, 1460], ["hospital", 760, 1460], ["hospital", 900, 1460], ["hospital", 1100, 1460],
@@ -214,9 +214,9 @@
     "公園": [{ x: 1900, y: 395 }, { x: 2040, y: 395 }, { x: 2140, y: 480 }, { x: 1880, y: 480 }],
     "湖畔": [{ x: 320, y: 1532 }, { x: 480, y: 1532 }, { x: 700, y: 1532 }, { x: 1100, y: 1532 }],
     "山上步道": [{ x: 1500, y: 1532 }, { x: 1640, y: 1532 }, { x: 1795, y: 1400 }, { x: 1795, y: 1280 }],
-    "農田區": [{ x: 2500, y: 640 }, { x: 2700, y: 640 }, { x: 2900, y: 640 }],
+    "農田區": [{ x: 212, y: 473 }, { x: 486, y: 473 }, { x: 784, y: 473 }],
     "山林區": [{ x: 2520, y: 1532 }, { x: 2860, y: 1532 }, { x: 3040, y: 1532 }],
-    "港口漁村": [{ x: 1080, y: 2140 }, { x: 1320, y: 2160 }, { x: 1480, y: 2200 }]
+    "港口漁村": [{ x: 462, y: 428 }, { x: 980, y: 500 }, { x: 1087, y: 547 }]
   };
   const SHOP_HOURS = {
     "超商": { start: 7, end: 23 },
@@ -266,10 +266,7 @@
     "公園亭": { x: 1988, y: 234, w: 38, h: 54 },
     "湖畔亭": { x: 240, y: 1732, w: 52, h: 52 },
     "步道牌": { x: 2050, y: 1648, w: 42, h: 24 },
-    "青田穀倉": { x: 2645, y: 516, w: 20, h: 24 },
-    "青田農會": { x: 2945, y: 516, w: 20, h: 24 },
-    "杉徑小屋": { x: 2735, y: 1396, w: 20, h: 24 },
-    "漁村棚": { x: 1250, y: 2316, w: 20, h: 24 }
+    "杉徑小屋": { x: 2735, y: 1396, w: 20, h: 24 }
   };
   // Painted footprint in map pixels. Nameplates sit above these rects, and
   // town collision uses them instead of the older BUILDINGS boxes.
@@ -299,16 +296,55 @@
     "公園亭": { x: 1976, y: 100, w: 164, h: 196 },
     "湖畔亭": { x: 172, y: 1664, w: 220, h: 144 },
     "步道牌": { x: 2050, y: 1642, w: 32, h: 164 },
-    "青田穀倉": { x: 2474, y: 339, w: 182, h: 205 },
-    "青田農會": { x: 2740, y: 339, w: 274, h: 217 },
-    "杉徑小屋": { x: 2680, y: 1320, w: 130, h: 100 },
-    "漁村棚": { x: 1137, y: 2037, w: 241, h: 165 },
-    "漁村燈塔": { x: 1576, y: 2047, w: 72, h: 100 }
+    "杉徑小屋": { x: 2680, y: 1320, w: 130, h: 100 }
   };
   const CAR_SOLIDS = [
     { x: 1556, y: 318, w: 52, h: 28 },
     { x: 1624, y: 318, w: 52, h: 28 },
     { x: 1692, y: 318, w: 52, h: 28 }
+  ];
+  // Farm and harbor are their own scenes. The wide harbor image is the
+  // original painting set into a larger sand-and-sea plate.
+  const FARM_SCENE = { w: 1152, h: 864 };
+  const HARBOR_SCENE = { w: 1760, h: 1120 };
+  const GATES = [
+    {
+      id: "farm",
+      name: "往青田農田",
+      scene: "farm",
+      zone: "農田區",
+      level: 5,
+      post: { x: 2244, y: 536, w: 12, h: 48 },
+      trigger: { x: 2164, y: 528, w: 72, h: 52 },
+      back: { x: 2188, y: 620 },
+      spawn: { x: 210, y: 490 },
+      exit: { x: 36, y: 430, w: 12, h: 52 },
+      exitTrigger: { x: 78, y: 468, w: 100, h: 52 }
+    },
+    {
+      id: "harbor",
+      name: "往港口漁村",
+      scene: "harbor",
+      zone: "港口漁村",
+      level: 12,
+      post: { x: 1224, y: 1888, w: 12, h: 48 },
+      trigger: { x: 1128, y: 1828, w: 88, h: 52 },
+      back: { x: 1184, y: 1768 },
+      spawn: { x: 480, y: 230 },
+      exit: { x: 250, y: 330, w: 12, h: 48 },
+      exitTrigger: { x: 200, y: 390, w: 140, h: 48 }
+    }
+  ];
+  const SCENE_BUILDINGS = [
+    { name: "青田穀倉", scene: "farm", face: { x: 173, y: 17, w: 276, h: 311 } },
+    { name: "青田農會", scene: "farm", face: { x: 576, y: 17, w: 415, h: 329 } },
+    { name: "漁村棚", scene: "harbor", face: { x: 547, y: 275, w: 359, h: 246 } }
+  ];
+  const SCENE_SOLIDS = [
+    { scene: "farm", x: 173, y: 17, w: 276, h: 311 },
+    { scene: "farm", x: 576, y: 17, w: 415, h: 329 },
+    { scene: "harbor", x: 547, y: 275, w: 359, h: 246 },
+    { scene: "harbor", x: 1200, y: 289, w: 107, h: 149 }
   ];
   const LEVEL_GO = {
     2: ["寵物店"],
@@ -442,6 +478,60 @@
     };
   }
 
+  function legacyFarmPoint(x, y) {
+    return { x: (x - 2360) * (1152 / 760), y: (y - 328) * (864 / 570) };
+  }
+
+  function legacyHarborPoint(x, y) {
+    return { x: (x - 931) * (1280 / 860) + 240, y: (y - 1960) * (720 / 484) + 160 };
+  }
+
+  function pointIn(p, box) {
+    return p.x > 36 && p.y > 36 && p.x < box.w - 36 && p.y < box.h - 36;
+  }
+
+  function migrateWhere(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const known = { town: 1, home: 1, farm: 1, harbor: 1, room: 1 };
+    let areaName = known[raw.area] ? raw.area : "town";
+    let x = Number(raw.x);
+    let y = Number(raw.y);
+    if (!isFinite(x) || !isFinite(y)) return null;
+    const oldFarm = x >= 2320 && y >= 280 && y < 1200;
+    const oldHarbor = y >= 1960 && x >= 700 && x <= 2000;
+    if (areaName === "town" && oldFarm) return { area: "town", x: 2188, y: 620 };
+    if (areaName === "town" && oldHarbor) return { area: "town", x: 1184, y: 1768 };
+    if (areaName === "farm" && x > 1200) {
+      const p = legacyFarmPoint(x, y);
+      return pointIn(p, FARM_SCENE) ? { area: "farm", x: p.x, y: p.y } : { area: "town", x: 2188, y: 620 };
+    }
+    if (areaName === "harbor" && y > 1200) {
+      const p = legacyHarborPoint(x, y);
+      return pointIn(p, HARBOR_SCENE) ? { area: "harbor", x: p.x, y: p.y } : { area: "town", x: 1184, y: 1768 };
+    }
+    return { area: areaName, x: x, y: y };
+  }
+
+  function migrateChest(id, rec) {
+    if (!rec || typeof rec !== "object") return;
+    const x = Number(rec.x);
+    const y = Number(rec.y);
+    if (!isFinite(x) || !isFinite(y)) return;
+    let p = null;
+    if (id === "chest-farm" && x > 1200) p = legacyFarmPoint(x, y);
+    if (id === "chest-harbor" && y > 1200) p = legacyHarborPoint(x, y);
+    if (!p) return;
+    const box = id === "chest-farm" ? FARM_SCENE : HARBOR_SCENE;
+    if (pointIn(p, box)) {
+      rec.x = p.x;
+      rec.y = p.y;
+      return;
+    }
+    rec.x = 0;
+    rec.y = 0;
+    rec.placed = false;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -476,7 +566,14 @@
         if (!bag.clients || typeof bag.clients !== "object" || Array.isArray(bag.clients)) bag.clients = {};
         if (!bag.approaches || typeof bag.approaches !== "object" || Array.isArray(bag.approaches)) bag.approaches = {};
         if (!bag.issueDone || typeof bag.issueDone !== "object") bag.issueDone = {};
+        if (bag.chests && typeof bag.chests === "object") {
+          Object.keys(bag.chests).forEach(function (id) { migrateChest(id, bag.chests[id]); });
+        }
       });
+      const where = data.where && typeof data.where === "object"
+        ? data.where
+        : (typeof data.x === "number" && typeof data.y === "number" ? { area: data.area || "town", x: data.x, y: data.y } : null);
+      if (where) base.where = migrateWhere(where);
       mergePeople(base);
       return base;
     } catch (err) {
@@ -519,6 +616,7 @@
   function save() {
     try {
       state.saveVersion = SAVE_VERSION;
+      state.where = { area: area, x: Math.round(player.x), y: Math.round(player.y) };
       localStorage.setItem(KEY, JSON.stringify(state));
       localStorage.setItem(PEOPLE_KEY, JSON.stringify(peopleSnap(state)));
     } catch (err) { /* private mode */ }
@@ -552,7 +650,19 @@
   function bounds() {
     if (area === "town") return WORLD;
     if (area === "home") return HOME;
+    if (area === "farm") return FARM_SCENE;
+    if (area === "harbor") return HARBOR_SCENE;
     return ROOM;
+  }
+
+  function inRect(x, y, r, rad) {
+    return x > r.x - rad && x < r.x + r.w + rad && y > r.y - rad && y < r.y + r.h + rad;
+  }
+
+  function harborSceneWater(x, y) {
+    if (y < 665) return false;
+    if (x > 555 && x < 815 && y < 735) return false;
+    return true;
   }
 
   function inPlaza(x, y) {
@@ -569,6 +679,18 @@
 
   function solidAt(x, y, rad) {
     const box = bounds();
+    if (area === "farm" || area === "harbor") {
+      const m = 18;
+      if (x < m + rad || y < m + rad || x > box.w - m - rad || y > box.h - m - rad) return true;
+      const gate = GATES.filter(function (item) { return item.scene === area; })[0];
+      if (gate && inRect(x, y, gate.exit, rad)) return true;
+      for (let i = 0; i < SCENE_SOLIDS.length; i++) {
+        const r = SCENE_SOLIDS[i];
+        if (r.scene === area && inRect(x, y, r, rad)) return true;
+      }
+      if (area === "harbor" && harborSceneWater(x, y)) return true;
+      return false;
+    }
     if (area !== "town") {
       const m = 30;
       if (x < m + rad || y < m + rad || x > box.w - m - rad) return true;
@@ -585,7 +707,10 @@
     const mapped = backdropMode() === "map";
     if (mapped) {
       if (waterAt(x, y)) return true;
-      if (harborWater(x, y)) return true;
+      if (x >= 2312 && y < 1230) return true;
+      for (let g = 0; g < GATES.length; g++) {
+        if (inRect(x, y, GATES[g].post, rad)) return true;
+      }
       const faces = facadeList();
       for (let i = 0; i < faces.length; i++) {
         const r = faces[i];
@@ -819,8 +944,12 @@
 
   function activeSpots() {
     if (!role) return [];
+    if (area === "farm" || area === "harbor") {
+      return SPOTS.filter(function (s) { return s.scene === area; });
+    }
     if (area === "town") {
       const list = SPOTS.filter(function (s) {
+        if (s.scene) return false;
         if (s.zone) {
           const gate = ZONES.find(function (item) { return item.name === s.zone; });
           if (gate && levelOf() < gate.level) return false;
@@ -923,7 +1052,10 @@
     document.body.classList.toggle("landscape", landscape);
     const rotate = document.getElementById("rotate-hint");
     if (rotate) rotate.hidden = !landscape;
-    zoom = area === "town" ? (landscape ? 1.05 : (viewW < 760 ? 0.82 : 0.94)) : roomZoom();
+    if (area === "farm" || area === "harbor") {
+      const box = bounds();
+      zoom = Math.max(viewW / box.w, viewH / box.h);
+    } else zoom = area === "town" ? (landscape ? 1.05 : (viewW < 760 ? 0.82 : 0.94)) : roomZoom();
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
@@ -1043,7 +1175,12 @@
     const pad = playPad();
     const focusX = viewW / 2;
     const focusY = pad.top + Math.max(80, viewH - pad.top - pad.bottom) / 2;
-    if (area === "town") {
+    if (area === "farm" || area === "harbor") {
+      const spanW = viewW / zoom;
+      const spanH = viewH / zoom;
+      cam.x = clamp(player.x - spanW / 2, 0, Math.max(0, box.w - spanW));
+      cam.y = clamp(player.y - spanH / 2, 0, Math.max(0, box.h - spanH));
+    } else if (area === "town") {
       cam.x = camFocus(player.x, focusX, viewW, box.w);
       cam.y = camFocus(player.y, focusY, viewH, box.h);
     } else if ((area === "home" || area === "room") && viewW < 760) {
@@ -1072,8 +1209,10 @@
     if (doorLock > 0) doorLock -= dt;
     else tryDoors();
     stepGhosts(dt);
-    if (area === "town") {
+    if (area === "town" || area === "farm" || area === "harbor") {
       settleChests();
+    }
+    if (area === "town") {
       holdZones();
       settleDeposits();
       noteZoneVisit();
@@ -1161,9 +1300,12 @@
       drawShutters();
       drawTownMarks();
       drawLife();
-      drawLandAmbience();
       drawFog();
+      drawGateSigns();
       if (showSolids) drawSolidOverlay();
+    } else if (area === "farm" || area === "harbor") {
+      drawLandScene();
+      if (showSolids) drawSceneSolids();
     } else {
       window.HEAN_ROOMS.paint(pen, area === "home" ? "home" : roomKind, time);
       if (area === "home") {
@@ -1334,6 +1476,7 @@
     pen.textAlign = "center";
     pen.textBaseline = "middle";
     ZONES.forEach(function (zone) {
+      if (zone.gate) return;
       const alpha = fogAlpha(zone);
       if (alpha > 0.04) {
         pen.fillStyle = "rgba(226, 228, 222, " + (0.55 * alpha) + ")";
@@ -1354,16 +1497,148 @@
 
   function drawNewLands(ctx) {
     const g = ctx || pen;
-    const scenes = window.HEAN_ASSETS && window.HEAN_ASSETS.scenes;
     g.save();
-    if (scenes && scenes.farm && scenes.farm.complete && scenes.farm.naturalWidth) {
-      g.drawImage(scenes.farm, 2360, 328, 760, 570);
-    }
-    if (scenes && scenes.harbor && scenes.harbor.complete && scenes.harbor.naturalWidth) {
-      g.drawImage(scenes.harbor, 931, 1960, 860, 484);
-    }
+    drawTownEdge(g);
     drawForestEdge(g, isWinterMonth());
     g.restore();
+  }
+
+  function drawTownEdge(g) {
+    g.fillStyle = "#e4c48a";
+    g.fillRect(2292, 0, WORLD.w - 2292, 1230);
+    for (let i = 0; i < 70; i++) {
+      const x = 2320 + (i * 83) % (WORLD.w - 2360);
+      const y = 24 + (i * 109) % 1160;
+      const r = 26 + (i % 5) * 7;
+      g.fillStyle = "rgba(90, 70, 40, 0.18)";
+      g.beginPath();
+      g.ellipse(x + 8, y + r * 0.45, r * 0.7, r * 0.28, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = i % 3 === 0 ? "#6d8f58" : "#7fa56a";
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#c5d7a4";
+      g.beginPath();
+      g.arc(x - r * 0.28, y - r * 0.32, r * 0.38, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#8d6b45";
+      g.fillRect(x - 3, y + r * 0.55, 6, 16);
+    }
+  }
+
+  function drawBoardSign(post, text, sub) {
+    pen.fillStyle = "#6a4632";
+    pen.fillRect(post.x, post.y, post.w, post.h);
+    pen.font = "700 14px " + FONT;
+    const label = String(text);
+    const tw = pen.measureText(label).width + 18;
+    const bw = Math.max(86, tw);
+    const bh = sub ? 40 : 26;
+    const bx = post.x + post.w / 2 - bw / 2;
+    const by = post.y - bh + 6;
+    roundRect(bx, by, bw, bh, 5);
+    pen.fillStyle = "#f4e2c4";
+    pen.fill();
+    pen.strokeStyle = "#6a4632";
+    pen.lineWidth = 2;
+    pen.stroke();
+    pen.fillStyle = "#4a3424";
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    pen.fillText(label, bx + bw / 2, by + (sub ? 13 : bh / 2));
+    if (sub) {
+      pen.font = "600 12px " + FONT;
+      pen.fillText(sub, bx + bw / 2, by + 28);
+    }
+  }
+
+  function drawGateSigns() {
+    const level = role ? levelOf() : 1;
+    GATES.forEach(function (gate) {
+      const locked = level < gate.level;
+      drawBoardSign(gate.post, gate.name, locked ? "Lv." + gate.level + " 開放" : "");
+    });
+  }
+
+  function drawSceneLabel(b) {
+    const face = b.face;
+    const x = face.x + face.w / 2;
+    const y = face.y < 80 ? face.y + face.h * 0.62 : face.y + 18;
+    pen.font = "700 15px " + FONT;
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    const tw = pen.measureText(b.name).width + 16;
+    roundRect(x - tw / 2, y - 12, tw, 22, 8);
+    pen.fillStyle = "rgba(255, 248, 236, 0.92)";
+    pen.fill();
+    pen.strokeStyle = "rgba(120, 84, 48, 0.35)";
+    pen.lineWidth = 1;
+    pen.stroke();
+    pen.fillStyle = "#4a3828";
+    pen.fillText(b.name, x, y);
+  }
+
+  function drawLandScene() {
+    const scenes = window.HEAN_ASSETS && window.HEAN_ASSETS.scenes;
+    const img = scenes && (area === "farm" ? scenes.farm : scenes.harbor);
+    const box = bounds();
+    if (img && img.complete && img.naturalWidth) pen.drawImage(img, 0, 0, box.w, box.h);
+    else {
+      pen.fillStyle = area === "harbor" ? "#6eabc0" : "#b7c98a";
+      pen.fillRect(0, 0, box.w, box.h);
+    }
+    const gate = GATES.filter(function (item) { return item.scene === area; })[0];
+    if (gate) drawBoardSign(gate.exit, "回小鎮", "");
+    SCENE_BUILDINGS.forEach(function (b) {
+      if (b.scene === area) drawSceneLabel(b);
+    });
+    drawSceneAmbience();
+  }
+
+  function drawSceneAmbience() {
+    const winter = isWinterMonth();
+    pen.save();
+    if (!reduceMotion && area === "farm") {
+      pen.strokeStyle = winter ? "#efe6c8" : "#5f8a52";
+      pen.lineWidth = 1.5;
+      for (let i = 0; i < 8; i++) {
+        const x = 250 + i * 28;
+        const sway = Math.sin(time * 2.1 + i) * 2.2;
+        pen.beginPath();
+        pen.moveTo(x, 620);
+        pen.lineTo(x + sway, 600);
+        pen.stroke();
+      }
+    }
+    if (winter) {
+      const box = bounds();
+      pen.fillStyle = "rgba(255, 255, 255, 0.8)";
+      for (let i = 0; i < 24; i++) {
+        const x = (i * 91 + time * 16) % box.w;
+        const y = (i * 47 + time * 22) % box.h;
+        pen.fillRect(x, y, 2, 2);
+      }
+    }
+    pen.restore();
+  }
+
+  function drawSceneSolids() {
+    pen.save();
+    pen.globalAlpha = 0.35;
+    pen.fillStyle = "#d24b4b";
+    SCENE_SOLIDS.forEach(function (r) {
+      if (r.scene === area) pen.fillRect(r.x, r.y, r.w, r.h);
+    });
+    const gate = GATES.filter(function (item) { return item.scene === area; })[0];
+    if (gate) pen.fillRect(gate.exit.x, gate.exit.y, gate.exit.w, gate.exit.h);
+    if (area === "harbor") {
+      pen.fillStyle = "#2a9bb5";
+      pen.fillRect(0, 665, HARBOR_SCENE.w, HARBOR_SCENE.h - 665);
+      pen.fillStyle = "#d24b4b";
+      pen.fillRect(555, 650, 260, 85);
+    }
+    pen.restore();
   }
 
   function drawPlot(g, x, y, w, h, color) {
@@ -1575,53 +1850,6 @@
       g.fillStyle = "rgba(255, 253, 249, 0.55)";
       g.fillRect(1568, 2148, 18, 6);
     }
-  }
-
-  function drawLandAmbience() {
-    if (area !== "town" || backdropMode() !== "map") return;
-    const winter = isWinterMonth();
-    pen.save();
-    if (!reduceMotion) {
-      pen.strokeStyle = "rgba(255, 253, 249, 0.6)";
-      pen.lineWidth = 1.2;
-      for (let i = 0; i < 3; i++) {
-        const y = 2324 + i * 8;
-        const shift = Math.sin(time * 1.5 + i) * 10;
-        pen.beginPath();
-        pen.moveTo(1224, y);
-        pen.quadraticCurveTo(1400 + shift, y - 3, 1576, y);
-        pen.stroke();
-      }
-      pen.strokeStyle = "#6a5344";
-      for (let i = 0; i < 2; i++) {
-        const gx = 1260 + i * 200 + Math.sin(time * 0.45 + i) * 20;
-        const gy = 2072 + Math.sin(time * 0.9 + i) * 5;
-        const wing = Math.sin(time * 7 + i);
-        pen.beginPath();
-        pen.moveTo(gx - 6, gy);
-        pen.quadraticCurveTo(gx, gy - 5 * wing, gx + 6, gy);
-        pen.stroke();
-      }
-      pen.strokeStyle = winter ? "#efe6c8" : "#5f8a52";
-      pen.lineWidth = 1.5;
-      for (let i = 0; i < 7; i++) {
-        const x = 2468 + i * 26;
-        const sway = Math.sin(time * 2.1 + i) * 2.2;
-        pen.beginPath();
-        pen.moveTo(x, 754);
-        pen.lineTo(x + sway, 736);
-        pen.stroke();
-      }
-    }
-    if (winter) {
-      pen.fillStyle = "rgba(255, 255, 255, 0.8)";
-      for (let i = 0; i < 28; i++) {
-        const x = 2360 + ((i * 91 + time * 16) % 760);
-        const y = 400 + ((i * 47 + time * 22) % 520);
-        pen.fillRect(x, y, 2, 2);
-      }
-    }
-    pen.restore();
   }
 
   function shed(ctx, x, y, w, h, roof) {
@@ -1925,11 +2153,6 @@
         pen.fillRect(x, y, WATER_CELL, WATER_CELL);
       }
     }
-    const hx = 1400;
-    const hy = 2430;
-    pen.beginPath();
-    pen.ellipse(hx, hy, 240, 48, 0, 0, Math.PI * 2);
-    pen.fill();
     pen.restore();
   }
 
@@ -2265,7 +2488,7 @@
     const facing = isPlayer ? (player.facing || "down") : (walker && walker.facing) || "down";
     const travel = isPlayer ? player.travel : (walker && walker.travel) || 0;
     const body = 130;
-    const target = area === "town" ? 110 : 124;
+    const target = area === "town" || area === "farm" || area === "harbor" ? 110 : 124;
     const aiH = target / ((body / 320) * (zoom || 1));
     const aiW = aiH * 256 / 320;
     const aiFrame = gaitFrame(travel, moving);
@@ -2467,7 +2690,7 @@
   }
 
   function personTagLift() {
-    const target = area === "town" ? 110 : 124;
+    const target = area === "town" || area === "farm" || area === "harbor" ? 110 : 124;
     const cell = target / ((130 / 320) * (zoom || 1));
     return cell * 146 / 320;
   }
@@ -2581,6 +2804,8 @@
     if (name) roomName = name;
     if (next === "home") roomName = "家";
     if (next === "town") roomName = "小鎮";
+    if (next === "farm") roomName = "農田區";
+    if (next === "harbor") roomName = "港口漁村";
     player.x = x;
     player.y = y;
     triggerArmed = false;
@@ -2627,8 +2852,55 @@
     setArea("town", x, y);
   }
 
+  let fading = false;
+  function fadeSwap(apply) {
+    const veil = document.getElementById("scene-fade");
+    if (!veil || reduceMotion) {
+      apply();
+      return;
+    }
+    if (fading) return;
+    fading = true;
+    veil.classList.add("on");
+    setTimeout(function () {
+      apply();
+      requestAnimationFrame(function () {
+        veil.classList.remove("on");
+        setTimeout(function () { fading = false; }, 240);
+      });
+    }, 220);
+  }
+
+  function rectHas(rect) {
+    return player.x > rect.x && player.x < rect.x + rect.w && player.y > rect.y && player.y < rect.y + rect.h;
+  }
+
+  function passageClear(tx, ty) {
+    const goal = path && path.length ? path[path.length - 1] : null;
+    const ledHere = goal && Math.hypot(goal.x - tx, goal.y - ty) < 56;
+    if (path && path.length && !ledHere) return false;
+    if ((!path || !path.length) && player.moving) return false;
+    return true;
+  }
+
   function tryDoors() {
     if (area === "town") {
+      const gate = GATES.filter(rectHasTrigger)[0];
+      if (gate) {
+        if (!triggerArmed) {
+          triggerArmed = true;
+          return;
+        }
+        if (levelOf() < gate.level) return;
+        if (!passageClear(gate.trigger.x + gate.trigger.w / 2, gate.trigger.y + gate.trigger.h / 2)) return;
+        triggerArmed = false;
+        fadeSwap(function () {
+          setArea(gate.scene, gate.spawn.x, gate.spawn.y);
+          if (role && !bag().zones[gate.zone]) grantPlaceXp(gate.zone);
+          if (role) bag().zones[gate.zone] = true;
+        });
+        return;
+      }
       const hit = BUILDINGS.find(inTownDoor);
       if (!hit) {
         triggerArmed = true;
@@ -2652,8 +2924,25 @@
       if (path && path.length && !ledHere) return;
       if ((!path || !path.length) && player.moving) return;
       triggerArmed = false;
-      if (hit.kind === "home") setArea("home", 582, 400);
-      else setArea("room", 480, 520, hit.kind, { x: door.x, y: door.y + 78 }, hit.name);
+      fadeSwap(function () {
+        if (hit.kind === "home") setArea("home", 582, 400);
+        else setArea("room", 480, 520, hit.kind, { x: door.x, y: door.y + 78 }, hit.name);
+      });
+      return;
+    }
+    const land = GATES.filter(function (gate) { return gate.scene === area && rectHas(gate.exitTrigger); })[0];
+    if (land) {
+      if (!triggerArmed) {
+        triggerArmed = true;
+        return;
+      }
+      if (!passageClear(land.exitTrigger.x + land.exitTrigger.w / 2, land.exitTrigger.y + land.exitTrigger.h / 2)) return;
+      triggerArmed = false;
+      fadeSwap(function () { setArea("town", land.back.x, land.back.y); });
+      return;
+    }
+    if (area === "farm" || area === "harbor") {
+      triggerArmed = true;
       return;
     }
     if (!inExitZone()) {
@@ -2662,7 +2951,11 @@
     }
     if (!triggerArmed) return;
     triggerArmed = false;
-    leaveToTown();
+    fadeSwap(leaveToTown);
+  }
+
+  function rectHasTrigger(gate) {
+    return rectHas(gate.trigger);
   }
 
   let mapGeom = { x: 0, y: 0, scale: 0.18 };
@@ -2697,6 +2990,8 @@
   function playerMapPoint() {
     if (area === "town") return { x: player.x, y: player.y };
     if (area === "home") return { x: 290, y: 390 };
+    const gate = GATES.filter(function (item) { return item.scene === area; })[0];
+    if (gate) return { x: gate.back.x, y: gate.back.y };
     return { x: roomExit.x, y: roomExit.y };
   }
 
@@ -3178,6 +3473,8 @@
   function placeName() {
     if (area === "home") return "家";
     if (area === "town") return "小鎮";
+    if (area === "farm") return "農田區";
+    if (area === "harbor") return "港口漁村";
     return roomName || "室內";
   }
 
@@ -3296,7 +3593,10 @@
     document.body.classList.remove("ui-busy");
     applyFont();
     applyLocalLevel();
-    setArea("home", 582, 400);
+    const back = state.where;
+    if (back && (back.area === "town" || back.area === "farm" || back.area === "harbor" || back.area === "home")) {
+      setArea(back.area, back.x, back.y);
+    } else setArea("home", 582, 400);
     resize();
     paintAvatar();
     renderHud();
@@ -4724,6 +5024,8 @@
   }
 
   function currentZoneSlug() {
+    if (area === "farm") return "farm";
+    if (area === "harbor") return "harbor";
     if (area === "town") {
       const here = ZONES.find(function (zone) {
         return zone.slug && player.x > zone.x && player.x < zone.x + zone.w && player.y > zone.y && player.y < zone.y + zone.h;
@@ -4770,6 +5072,16 @@
 
   function walkableNear(x, y) {
     const box = bounds();
+    if (area === "farm" && (x > FARM_SCENE.w || y > FARM_SCENE.h)) {
+      const p = legacyFarmPoint(x, y);
+      x = p.x;
+      y = p.y;
+    }
+    if (area === "harbor" && (y > HARBOR_SCENE.h || x > HARBOR_SCENE.w)) {
+      const p = legacyHarborPoint(x, y);
+      x = p.x;
+      y = p.y;
+    }
     if (!isFinite(x) || !isFinite(y)) {
       x = player.x + 70;
       y = player.y + 20;
@@ -4932,7 +5244,7 @@
     if (!image || !window.HEAN_CHARS) return;
     const id = "ghost-" + ghost.look;
     window.HEAN_CHARS.useImageSheet(id, image);
-    const target = area === "town" ? 110 : 124;
+    const target = area === "town" || area === "farm" || area === "harbor" ? 110 : 124;
     const aiH = target / ((130 / 320) * (zoom || 1));
     const aiW = aiH * 256 / 320;
     const frame = ghost.moving ? Math.floor(ghost.travel / STEP) % 4 : 1;
@@ -5007,8 +5319,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.4.2";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.4.2";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5";
         document.getElementById("gender-pick").hidden = false;
       });
     });
@@ -5870,6 +6182,21 @@
     if (menu) menu.hidden = true;
     if (map) map.hidden = true;
     document.body.classList.remove("ui-busy");
+    if (place.scene && area !== place.scene) {
+      const gate = GATES.filter(function (item) { return item.scene === place.scene; })[0];
+      if (!gate) return;
+      if (levelOf() < gate.level) {
+        showToast(gate.zone + "要到 Lv." + gate.level + " 解鎖");
+        if (area !== "town") fadeSwap(function () { setArea("town", gate.back.x, gate.back.y); });
+        else path = findPath(player.x, player.y, gate.back.x, gate.back.y);
+        return;
+      }
+      fadeSwap(function () {
+        setArea(place.scene, gate.spawn.x, gate.spawn.y);
+        path = findPath(player.x, player.y, place.x, place.y);
+      });
+      return;
+    }
     if (place.zone) {
       const zone = ZONES.find(function (item) { return item.name === place.zone; });
       if (zone && levelOf() < zone.level) {
@@ -5896,7 +6223,19 @@
       const key = s.facility + ":" + s.name + ":" + Math.round(s.x) + ":" + Math.round(s.y);
       if (seen[key]) return;
       seen[key] = true;
-      list.push({ name: s.name, x: s.x, y: s.y, zone: s.zone || "" });
+      list.push({ name: s.name, x: s.x, y: s.y, zone: s.zone || "", scene: s.scene || "" });
+    });
+    SCENE_BUILDINGS.forEach(function (b) {
+      list.push({
+        name: b.name,
+        x: b.face.x + b.face.w / 2,
+        y: b.face.y + b.face.h + 28,
+        zone: b.scene === "farm" ? "農田區" : "港口漁村",
+        scene: b.scene
+      });
+    });
+    GATES.forEach(function (gate) {
+      list.push({ name: gate.name, x: gate.trigger.x + gate.trigger.w / 2, y: gate.trigger.y + gate.trigger.h / 2, zone: "", scene: "" });
     });
     return list;
   }
@@ -7336,6 +7675,7 @@
       });
     }
     SPOTS.forEach(function (s) {
+      if (s.scene) return;
       let c = clamp(Math.round(s.x / CS), 0, cols - 1);
       let r = clamp(Math.round(s.y / CS), 0, rows - 1);
       if (blocked[c + r * cols] || !seen[c + r * cols]) {
@@ -7385,9 +7725,11 @@
       if (reasons.length) fails.push({ id: id, x: x, y: y, reasons: reasons });
     }
     SPOTS.forEach(function (s) {
+      if (s.scene) return;
       if (s.facility === "chest") check(s.id, s.x, s.y);
     });
     Object.keys(CHEST_POINTS).forEach(function (zone) {
+      if (zone === "農田區" || zone === "港口漁村") return;
       CHEST_POINTS[zone].forEach(function (p, index) {
         check(zone + "#" + index, p.x, p.y);
       });
@@ -7578,6 +7920,20 @@
     isTyphoon: isTyphoon,
     pathLen: function () { return path ? path.length : 0; },
     area: function () { return area; },
+    stepDoors: function () {
+      triggerArmed = true;
+      player.moving = false;
+      tryDoors();
+      return area;
+    },
+    reachHere: function (x, y) {
+      buildNav();
+      const route = findPath(player.x, player.y, x, y);
+      if (!route || !route.length) return { ok: false, len: 0 };
+      const end = route[route.length - 1];
+      return { ok: Math.hypot(end.x - x, end.y - y) < 48, len: route.length, x: end.x, y: end.y };
+    },
+    migrateWhere: migrateWhere,
     sleep: sleepNight,
     forceEvent: function (id) { bag().forceEvent = id; },
     ghosts: function () {
