@@ -43,10 +43,14 @@
   const scenes = {
     home: make("scenes/home.webp"),
     map: make("scenes/map.webp"),
-    town: make("scenes/town.webp")
+    town: make("scenes/town.webp"),
+    farm: make("scenes/farm.webp"),
+    harbor: make("scenes/harbor.webp")
   };
   start(scenes.home);
   start(scenes.map);
+  start(scenes.farm);
+  start(scenes.harbor);
   pending.push(scenes.town);
 
   window.HEAN_ASSETS = window.HEAN_ASSETS || {};

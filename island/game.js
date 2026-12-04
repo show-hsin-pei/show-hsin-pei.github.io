@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = "4.4.1";
+  const VERSION = "4.4.2";
   const UPDATED = "2026年12月4日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
@@ -58,10 +58,10 @@
     { name: "公園亭", zone: "公園", x: 1900, y: 40, w: 200, h: 240, roof: "#7f8f78", wall: "#f7f3ea", kind: "stall", level: 3, scenarios: ["park-walk"] },
     { name: "湖畔亭", zone: "湖畔", x: 90, y: 1748, w: 130, h: 100, roof: "#7aa0b0", wall: "#f7f4ee", kind: "house", level: 5, door: { x: 282, y: 1836 }, scenarios: ["lake-rest"] },
     { name: "步道牌", zone: "山上步道", x: 1768, y: 1496, w: 52, h: 86, roof: "#8d6a45", wall: "#f6efe4", kind: "stall", level: 8, door: { x: 2010, y: 1724 }, scenarios: ["trail-sign"] },
-    { name: "青田穀倉", zone: "農田區", x: 2580, y: 430, w: 150, h: 110, roof: "#b98362", wall: "#fff6ea", kind: "stall", level: 5, door: { x: 2655, y: 560 } },
-    { name: "青田農會", zone: "農田區", x: 2860, y: 420, w: 190, h: 120, roof: "#c4a36a", wall: "#fffaf3", kind: "office", level: 5, door: { x: 2955, y: 560 } },
+    { name: "青田穀倉", zone: "農田區", x: 2474, y: 339, w: 182, h: 205, roof: "#b98362", wall: "#fff6ea", kind: "stall", level: 5, door: { x: 2565, y: 562 } },
+    { name: "青田農會", zone: "農田區", x: 2740, y: 339, w: 274, h: 217, roof: "#c4a36a", wall: "#fffaf3", kind: "office", level: 5, door: { x: 2877, y: 572 } },
     { name: "杉徑小屋", zone: "山林區", x: 2680, y: 1320, w: 130, h: 100, roof: "#6f8f62", wall: "#f6f1e6", kind: "stall", level: 8, door: { x: 2745, y: 1440 } },
-    { name: "漁村棚", zone: "港口漁村", x: 1180, y: 2240, w: 160, h: 100, roof: "#6d90a0", wall: "#f4f7f8", kind: "stall", level: 12, door: { x: 1260, y: 2360 } }
+    { name: "漁村棚", zone: "港口漁村", x: 1137, y: 2037, w: 241, h: 165, roof: "#6d90a0", wall: "#f4f7f8", kind: "stall", level: 12, door: { x: 1257, y: 2218 } }
   ];
 
   const PATHS = [
@@ -180,20 +180,20 @@
   SPOTS.push({ id: "monthly-issue", name: "月刊問答", x: 560, y: 820, facility: "issue" });
   SPOTS.push({ id: "notice-board", name: "公告欄", x: 760, y: 820, facility: "notice" });
   [
-    ["chest-farm", 2500, 590, "農田區"],
+    ["chest-farm", 2500, 640, "農田區"],
     ["chest-forest", 2580, 1532, "山林區"],
-    ["chest-harbor", 1240, 2140, "港口漁村"]
+    ["chest-harbor", 1080, 2140, "港口漁村"]
   ].forEach(function (item) {
     SPOTS.push({ id: item[0], name: "寶箱", x: item[1], y: item[2], facility: "chest", zone: item[3] });
   });
-  SPOTS.push({ id: "farm-keeper", name: "田裡阿嬤", x: 2500, y: 680, facility: "zone-talk", zone: "農田區", topic: "farm" });
-  SPOTS.push({ id: "farm-clerk", name: "農會窗口", x: 2920, y: 560, facility: "zone-talk", zone: "農田區", topic: "farm2" });
-  SPOTS.push({ id: "farm-harvest", name: "田裡", x: 2700, y: 680, facility: "harvest", zone: "農田區" });
+  SPOTS.push({ id: "farm-keeper", name: "田裡阿嬤", x: 2565, y: 640, facility: "zone-talk", zone: "農田區", topic: "farm" });
+  SPOTS.push({ id: "farm-clerk", name: "農會窗口", x: 2877, y: 640, facility: "zone-talk", zone: "農田區", topic: "farm2" });
+  SPOTS.push({ id: "farm-harvest", name: "田裡", x: 2680, y: 760, facility: "harvest", zone: "農田區" });
   SPOTS.push({ id: "forest-guide", name: "杉徑爺爺", x: 2760, y: 1620, facility: "zone-talk", zone: "山林區", topic: "forest" });
   SPOTS.push({ id: "forest-hike", name: "步道口", x: 2920, y: 1532, facility: "hike", zone: "山林區" });
-  SPOTS.push({ id: "harbor-skipper", name: "船頭", x: 1360, y: 2200, facility: "zone-talk", zone: "港口漁村", topic: "harbor" });
-  SPOTS.push({ id: "harbor-aunt", name: "漁村阿姨", x: 1080, y: 2200, facility: "zone-talk", zone: "港口漁村", topic: "harbor2" });
-  SPOTS.push({ id: "harbor-bonus", name: "加釣", x: 1620, y: 2140, facility: "harbor-fish", zone: "港口漁村" });
+  SPOTS.push({ id: "harbor-skipper", name: "船頭", x: 1420, y: 2188, facility: "zone-talk", zone: "港口漁村", topic: "harbor" });
+  SPOTS.push({ id: "harbor-aunt", name: "漁村阿姨", x: 1257, y: 2236, facility: "zone-talk", zone: "港口漁村", topic: "harbor2" });
+  SPOTS.push({ id: "harbor-bonus", name: "加釣", x: 1500, y: 2220, facility: "harbor-fish", zone: "港口漁村" });
   SPOTS.push({ id: "barley-square", name: "麥穗廣場", x: 640, y: 480, facility: "draw" });
   [
     ["hospital", 320, 1460], ["hospital", 640, 1460], ["hospital", 760, 1460], ["hospital", 900, 1460], ["hospital", 1100, 1460],
@@ -214,9 +214,9 @@
     "公園": [{ x: 1900, y: 395 }, { x: 2040, y: 395 }, { x: 2140, y: 480 }, { x: 1880, y: 480 }],
     "湖畔": [{ x: 320, y: 1532 }, { x: 480, y: 1532 }, { x: 700, y: 1532 }, { x: 1100, y: 1532 }],
     "山上步道": [{ x: 1500, y: 1532 }, { x: 1640, y: 1532 }, { x: 1795, y: 1400 }, { x: 1795, y: 1280 }],
-    "農田區": [{ x: 2500, y: 590 }, { x: 2780, y: 590 }, { x: 3000, y: 590 }],
+    "農田區": [{ x: 2500, y: 640 }, { x: 2700, y: 640 }, { x: 2900, y: 640 }],
     "山林區": [{ x: 2520, y: 1532 }, { x: 2860, y: 1532 }, { x: 3040, y: 1532 }],
-    "港口漁村": [{ x: 1000, y: 2140 }, { x: 1280, y: 2140 }, { x: 1500, y: 2140 }]
+    "港口漁村": [{ x: 1080, y: 2140 }, { x: 1320, y: 2160 }, { x: 1480, y: 2200 }]
   };
   const SHOP_HOURS = {
     "超商": { start: 7, end: 23 },
@@ -299,10 +299,11 @@
     "公園亭": { x: 1976, y: 100, w: 164, h: 196 },
     "湖畔亭": { x: 172, y: 1664, w: 220, h: 144 },
     "步道牌": { x: 2050, y: 1642, w: 32, h: 164 },
-    "青田穀倉": { x: 2580, y: 430, w: 150, h: 110 },
-    "青田農會": { x: 2860, y: 420, w: 190, h: 120 },
+    "青田穀倉": { x: 2474, y: 339, w: 182, h: 205 },
+    "青田農會": { x: 2740, y: 339, w: 274, h: 217 },
     "杉徑小屋": { x: 2680, y: 1320, w: 130, h: 100 },
-    "漁村棚": { x: 1180, y: 2240, w: 160, h: 100 }
+    "漁村棚": { x: 1137, y: 2037, w: 241, h: 165 },
+    "漁村燈塔": { x: 1576, y: 2047, w: 72, h: 100 }
   };
   const CAR_SOLIDS = [
     { x: 1556, y: 318, w: 52, h: 28 },
@@ -672,9 +673,8 @@
   }
 
   function harborWater(x, y) {
-    const hx = (x - 1400) / 240;
-    const hy = (y - 2430) / 48;
-    return hx * hx + hy * hy < 1;
+    if (x < 980 || x > 1760 || y < 2296 || y > 2460) return false;
+    return y > 2296 + Math.abs(x - 1360) * 0.02;
   }
 
   function buildNav() {
@@ -1354,11 +1354,15 @@
 
   function drawNewLands(ctx) {
     const g = ctx || pen;
-    const winter = isWinterMonth();
+    const scenes = window.HEAN_ASSETS && window.HEAN_ASSETS.scenes;
     g.save();
-    drawFarmLand(g, winter);
-    drawForestEdge(g, winter);
-    drawHarborLand(g, winter);
+    if (scenes && scenes.farm && scenes.farm.complete && scenes.farm.naturalWidth) {
+      g.drawImage(scenes.farm, 2360, 328, 760, 570);
+    }
+    if (scenes && scenes.harbor && scenes.harbor.complete && scenes.harbor.naturalWidth) {
+      g.drawImage(scenes.harbor, 931, 1960, 860, 484);
+    }
+    drawForestEdge(g, isWinterMonth());
     g.restore();
   }
 
@@ -1482,7 +1486,7 @@
 
   function drawForestEdge(g, winter) {
     g.fillStyle = "#ead7b4";
-    g.fillRect(2140, 1500, 980, 64);
+    g.fillRect(2320, 1500, 800, 64);
     g.fillStyle = winter ? "#8aa07a" : "#6f8f62";
     [[2500, 1360], [2700, 1480], [2920, 1360], [3040, 1600], [2480, 1680]].forEach(function (p) {
       g.beginPath();
@@ -1581,7 +1585,7 @@
       pen.strokeStyle = "rgba(255, 253, 249, 0.6)";
       pen.lineWidth = 1.2;
       for (let i = 0; i < 3; i++) {
-        const y = 2414 + i * 10;
+        const y = 2324 + i * 8;
         const shift = Math.sin(time * 1.5 + i) * 10;
         pen.beginPath();
         pen.moveTo(1224, y);
@@ -5003,8 +5007,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.4.1";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.4.1";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.4.2";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.4.2";
         document.getElementById("gender-pick").hidden = false;
       });
     });
