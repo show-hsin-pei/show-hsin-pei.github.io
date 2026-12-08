@@ -469,21 +469,54 @@ h1 {
   color: #3f362e;
   overflow: hidden;
   text-align: left;
+  white-space: nowrap;
+  line-height: 20px;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .paper-kicker {
   flex: none;
   font-size: 12px;
   font-weight: 700;
+  line-height: 20px;
   color: var(--gold-deep);
 }
 
-.paper-track { flex: 1; overflow: hidden; }
+.paper-track {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 20px;
+  overflow: hidden;
+  line-height: 20px;
+}
 
 .paper-text {
-  display: inline-block;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 20px;
+  animation: none;
+}
+
+.paper-ticker.is-marquee .paper-text {
+  display: inline-block;
+  width: max-content;
+  overflow: visible;
+  text-overflow: clip;
   animation: paper-marquee 28s linear infinite;
+}
+
+@media (max-width: 700px) {
+  .paper-ticker.is-marquee .paper-text {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: none;
+  }
 }
 
 @keyframes paper-marquee {
