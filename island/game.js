@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = "4.5.4";
+  const VERSION = "4.5.5";
   const UPDATED = "2026年12月8日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
@@ -1071,6 +1071,7 @@
     if (rect.width < 2 || rect.height < 2) return;
     viewW = rect.width;
     viewH = rect.height;
+    if (paperDays && paperNarrow() !== paperWasNarrow) paintPaper();
     const landscape = viewW > viewH + 24;
     document.body.classList.toggle("landscape", landscape);
     const rotate = document.getElementById("rotate-hint");
@@ -2693,7 +2694,6 @@
     pen.ellipse(0, 2, aiW * 0.18, 4, 0, 0, Math.PI * 2);
     pen.fill();
     if (window.HEAN_CHARS.drawSheet(pen, id, facing, aiFrame, -aiW / 2, foot, aiW, aiH)) {
-      if (isPlayer && wearingScarf()) drawScarf(aiH);
       pen.restore();
       if (!isPlayer) markSpot(x, y, scenarioId);
       return;
@@ -5513,8 +5513,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5.4";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5.4";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5.5";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5.5";
         document.getElementById("gender-pick").hidden = false;
       });
     });
@@ -6712,6 +6712,7 @@
   }
 
   let paperDays = null;
+  let paperWasNarrow = null;
 
   function loadPaper() {
     const ticker = document.getElementById("paper-ticker");
@@ -6781,9 +6782,16 @@
       return;
     }
     const line = source.map(function (item) { return item.title; }).join("　　·　　");
-    text.textContent = line + "　　·　　" + line;
+    const narrow = paperNarrow();
+    paperWasNarrow = narrow;
+    text.textContent = narrow ? line : line + "　　·　　" + line;
+    ticker.classList.toggle("is-marquee", !narrow);
     ticker.hidden = false;
     placeChrome();
+  }
+
+  function paperNarrow() {
+    return window.matchMedia("(max-width: 700px)").matches;
   }
 
   const EXTEND = {
@@ -7148,17 +7156,7 @@
     if (bag().scarf === month) return;
     bag().scarf = month;
     save();
-    showFloater("聖誕圍巾\n12 月限定");
-  }
-
-  function drawScarf(aiH) {
-    const neck = -aiH * 62 / 320;
-    pen.fillStyle = "#b23a3a";
-    pen.beginPath();
-    pen.ellipse(0, neck, aiH * 0.07, aiH * 0.018, 0, 0, Math.PI * 2);
-    pen.fill();
-    pen.fillStyle = "#f4f7f2";
-    pen.fillRect(-aiH * 0.012, neck, aiH * 0.024, aiH * 0.045);
+    showFloater("12 月限定\n已收下");
   }
 
   function issuePack() {
@@ -7508,7 +7506,7 @@
     nodes.push(para("農田收成還可 " + harvestLeft() + " / 5"));
     nodes.push(para("山林走走還可 " + hikeLeft() + " / 3"));
     nodes.push(para("漁村加釣 " + (isTyphoon() ? "颱風日休息" : "還可 " + harborLeft() + " / 3")));
-    nodes.push(para(today.slice(5, 7) === "12" ? "12 月限定圍巾：" + (wearingScarf() ? "已戴上" : "完成一項今日任務可取得") : "聖誕圍巾只在台北時間 12/1–12/31 出現。"));
+    nodes.push(para(today.slice(5, 7) === "12" ? "12 月限定：" + (wearingScarf() ? "這個月已收下" : "完成一項今日任務可收下") : "12 月限定只在台北時間 12/1–12/31 出現。"));
     nodes.push(button("去月刊問答", "primary", function () { closeTips(); guideToPoint(560, 820); }));
     nodes.push(button("去公告欄", "ghost", function () { closeTips(); guideToPoint(760, 820); }));
     nodes.push(button("去運動角", "ghost", function () { closeTips(); guideToPoint(775, 760); }));
