@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = "4.5.3";
+  const VERSION = "4.5.4";
   const UPDATED = "2026年12月8日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
@@ -41,7 +41,7 @@
     { name: "車行", zone: "商店街", x: 1520, y: 70, w: 200, h: 176, roof: "#c4a36a", wall: "#f3eee6", kind: "garage", door: { x: 1620, y: 368 }, scenarios: [] },
     { name: "寵物店", zone: "商店街", x: 970, y: 590, w: 190, h: 210, roof: "#c48a6a", wall: "#fff6ea", kind: "stall", level: 2, scenarios: ["pet-visit"] },
     { name: "小鎮法院", zone: "公家機關區", x: 640, y: 1288, w: 160, h: 110, roof: "#8d6b45", wall: "#f7f1e8", kind: "office", door: { x: 760, y: 1240 }, scenarios: [] },
-    { name: "蘆灣港亭", zone: "蘆灣", x: 2136, y: 1048, w: 128, h: 110, roof: "#c17a45", wall: "#f3ead8", kind: "stall", level: 6, door: { x: 2220, y: 1180 }, scenarios: [] },
+    { name: "蘆灣港亭", zone: "蘆灣", x: 2104, y: 984, w: 176, h: 153, roof: "#c17a45", wall: "#f3ead8", kind: "stall", level: 6, door: { x: 2192, y: 1133 }, scenarios: [] },
     { name: "事務所", zone: "商店街", x: 1880, y: 500, w: 176, h: 156, roof: "#b98362", wall: "#f6f1e6", kind: "office", card: "office", door: { x: 1988, y: 832 }, scenarios: ["broker-fee", "broker-commission", "broker-conflict", "broker-scope", "term-switch"] },
     { name: "小鎮公所", zone: "公家機關區", x: 1180, y: 500, w: 340, h: 280, roof: "#c4a36a", wall: "#f7f1e8", kind: "office", card: "hall", scenarios: [] },
     { name: "勞工服務站", zone: "公家機關區", x: 1880, y: 860, w: 176, h: 140, roof: "#c4a36a", wall: "#fffaf3", kind: "office", card: "labor", scenarios: [] },
@@ -163,7 +163,7 @@
   });
   SPOTS.push({ id: "hen", name: "小雞", x: 760, y: 500, animal: true, line: "今天啄過手心了。" });
   SPOTS.push({ id: "fish-river", name: "河邊", x: 480, y: 1532, facility: "fish" });
-  SPOTS.push({ id: "fish-dock", name: "碼頭", x: 2248, y: 1204, facility: "fish", zone: "蘆灣" });
+  SPOTS.push({ id: "fish-dock", name: "碼頭", x: 2236, y: 1324, facility: "fish", zone: "蘆灣", lift: 72 });
   [
     ["folk-he", "阿禾", 760, 395],
     ["folk-lu", "小路", 1400, 395],
@@ -250,7 +250,6 @@
     "車行": { x: 1624, y: 208, w: 24, h: 48 },
     "寵物店": { x: 1056, y: 732, w: 30, h: 44 },
     "事務所": { x: 1994, y: 738, w: 72, h: 58 },
-    "蘆灣港亭": { x: 2184, y: 1104, w: 32, h: 34 },
     "小鎮公所": { x: 1372, y: 724, w: 40, h: 54 },
     "勞工服務站": { x: 2006, y: 928, w: 34, h: 48 },
     "暖禾人壽": { x: 1040, y: 1052, w: 32, h: 44 },
@@ -281,7 +280,7 @@
     "車行": { x: 1552, y: 112, w: 168, h: 148 },
     "寵物店": { x: 992, y: 620, w: 156, h: 168 },
     "事務所": { x: 1936, y: 598, w: 214, h: 208 },
-    "蘆灣港亭": { x: 2136, y: 1048, w: 128, h: 110 },
+    "蘆灣港亭": { x: 2118, y: 1015, w: 148, h: 98 },
     "小鎮公所": { x: 1212, y: 532, w: 288, h: 246 },
     "勞工服務站": { x: 1972, y: 952, w: 144, h: 124 },
     "暖禾人壽": { x: 992, y: 972, w: 144, h: 108 },
@@ -303,6 +302,16 @@
     { x: 1624, y: 318, w: 52, h: 28 },
     { x: 1692, y: 318, w: 52, h: 28 }
   ];
+  // Painted sprites drawn over the town map. Boxes match the wood, not the
+  // transparent opening or the dirt patch under the gate.
+  const PROP_ART = {
+    farmGate: { x: 2056, y: 812, w: 222, h: 137 },
+    pavilion: { x: 2104, y: 984, w: 176, h: 153 },
+    pier: { x: 2172, y: 1160, w: 118, h: 135 }
+  };
+  const PROP_SOLIDS = [
+    { x: 2181, y: 1171, w: 71, h: 111 }
+  ];
   // Farm and harbor are their own scenes. The wide harbor image is the
   // original painting set into a larger sand-and-sea plate.
   const FARM_SCENE = { w: 1152, h: 864 };
@@ -314,13 +323,13 @@
       scene: "farm",
       zone: "農田區",
       level: 5,
-      post: { x: 2144, y: 826, w: 18, h: 90 },
+      post: { x: 2148, y: 836, w: 36, h: 28 },
       blocks: [
-        { x: 2124, y: 878, w: 12, h: 40 },
-        { x: 2144, y: 826, w: 18, h: 90 },
-        { x: 2180, y: 826, w: 18, h: 90 },
-        { x: 2204, y: 878, w: 12, h: 40 },
-        { x: 2218, y: 914, w: 22, h: 14 }
+        { x: 2105, y: 872, w: 31, h: 49 },
+        { x: 2202, y: 872, w: 33, h: 49 },
+        { x: 2060, y: 897, w: 40, h: 16 },
+        { x: 2242, y: 897, w: 31, h: 16 },
+        { x: 2072, y: 908, w: 31, h: 25 }
       ],
       trigger: { x: 2148, y: 924, w: 52, h: 36 },
       back: { x: 2138, y: 968 },
@@ -721,6 +730,9 @@
         for (let b = 0; b < blocks.length; b++) {
           if (inRect(x, y, blocks[b], rad)) return true;
         }
+      }
+      for (let i = 0; i < PROP_SOLIDS.length; i++) {
+        if (inRect(x, y, PROP_SOLIDS[i], rad)) return true;
       }
       const faces = facadeList();
       for (let i = 0; i < faces.length; i++) {
@@ -1334,7 +1346,7 @@
         draw: function () {
           if (s.animal === true && s.id === "dog") drawDog(s.x, s.y);
           else if (s.id === "hen") drawHen(s.x, s.y);
-          else if (s.facility === "fish") drawFishingStand(s.x, s.y);
+          else if (s.facility === "fish") { if (s.id !== "fish-dock") drawFishingStand(s.x, s.y); }
           else if (s.animal) drawCat(s.x, s.y);
           else if (s.facility === "chest") drawChest(s.x, s.y, s.id);
           else if (s.facility === "harvest") drawCrop(s.x, s.y);
@@ -1555,131 +1567,22 @@
     g.fillRect(x - 1, y - 3, w + 2, 5);
   }
 
-  function barkPost(g, x, y, w, h) {
-    g.fillStyle = "rgba(55, 36, 18, 0.3)";
-    g.beginPath();
-    g.ellipse(x + w / 2 + 4, y + h + 3, w * 0.85, 5, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#6b4a2e";
-    g.beginPath();
-    g.moveTo(x + 1, y + 4);
-    g.lineTo(x + w - 1, y + 2);
-    g.lineTo(x + w - 2, y + h);
-    g.lineTo(x + 2, y + h - 1);
-    g.closePath();
-    g.fill();
-    g.strokeStyle = "rgba(40, 24, 12, 0.45)";
-    g.lineWidth = 1;
-    for (let i = 6; i < h; i += 9) {
-      g.beginPath();
-      g.moveTo(x + 2, y + i);
-      g.quadraticCurveTo(x + w * 0.5, y + i + 3, x + w - 2, y + i - 1);
-      g.stroke();
-    }
-    g.fillStyle = "rgba(230, 196, 138, 0.45)";
-    g.fillRect(x + 2, y + 4, Math.max(3, w * 0.22), h - 8);
-    g.fillStyle = "#e6c48a";
-    g.fillRect(x - 1, y, w + 2, 6);
-    g.fillStyle = "#8d6b45";
-    g.fillRect(x, y + 5, w, 2);
+  function propImage(name) {
+    const props = window.HEAN_ASSETS && window.HEAN_ASSETS.props;
+    const img = props && props[name];
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    return img;
   }
 
-  function splitRail(g, x1, x2, y) {
-    g.strokeStyle = "#6b4a2e";
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(x1, y);
-    g.lineTo(x2, y + 2);
-    g.moveTo(x1, y + 12);
-    g.lineTo(x2, y + 10);
-    g.stroke();
-    g.strokeStyle = "rgba(230, 196, 138, 0.55)";
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(x1, y);
-    g.lineTo(x2, y + 2);
-    g.stroke();
+  function drawProp(g, name) {
+    const img = propImage(name);
+    const box = PROP_ART[name];
+    if (!img || !box) return;
+    g.drawImage(img, box.x, box.y, box.w, box.h);
   }
 
   function drawFarmApproach(g) {
-    g.fillStyle = "rgba(70, 48, 28, 0.22)";
-    g.beginPath();
-    g.ellipse(2170, 928, 78, 16, 0.05, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#c9965a";
-    g.beginPath();
-    g.moveTo(2108, 914);
-    g.quadraticCurveTo(2168, 898, 2224, 910);
-    g.lineTo(2228, 978);
-    g.quadraticCurveTo(2164, 994, 2104, 974);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "rgba(130, 88, 46, 0.28)";
-    g.beginPath();
-    g.ellipse(2166, 946, 36, 8, 0.08, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = "rgba(92, 62, 32, 0.4)";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(2120, 934);
-    g.quadraticCurveTo(2168, 926, 2210, 932);
-    g.moveTo(2116, 958);
-    g.quadraticCurveTo(2168, 968, 2212, 956);
-    g.stroke();
-    g.fillStyle = "#7f9a5c";
-    [[2116, 918], [2138, 908], [2216, 906], [2222, 974], [2112, 978]].forEach(function (p) {
-      g.beginPath();
-      g.ellipse(p[0], p[1], 8, 3.2, 0.3, 0, Math.PI * 2);
-      g.fill();
-    });
-    g.fillStyle = "#e7b7ae";
-    g.beginPath();
-    g.arc(2124, 914, 2.6, 0, Math.PI * 2);
-    g.arc(2144, 904, 2.2, 0, Math.PI * 2);
-    g.arc(2218, 902, 2.4, 0, Math.PI * 2);
-    g.arc(2224, 970, 2.2, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#f0d7a2";
-    g.beginPath();
-    g.arc(2132, 916, 2, 0, Math.PI * 2);
-    g.arc(2208, 900, 1.8, 0, Math.PI * 2);
-    g.fill();
-    barkPost(g, 2124, 878, 12, 40);
-    barkPost(g, 2144, 826, 18, 90);
-    barkPost(g, 2180, 826, 18, 90);
-    barkPost(g, 2204, 878, 12, 40);
-    splitRail(g, 2136, 2144, 890);
-    splitRail(g, 2198, 2204, 890);
-    g.fillStyle = "#a67c52";
-    g.beginPath();
-    g.moveTo(2142, 832);
-    g.quadraticCurveTo(2171, 810, 2200, 832);
-    g.lineTo(2196, 842);
-    g.quadraticCurveTo(2171, 824, 2146, 842);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "#e6c48a";
-    g.beginPath();
-    g.moveTo(2146, 834);
-    g.quadraticCurveTo(2171, 816, 2194, 834);
-    g.lineTo(2190, 838);
-    g.quadraticCurveTo(2171, 822, 2150, 838);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "#d7b07a";
-    g.fillRect(2218, 914, 22, 14);
-    g.fillStyle = "#e6c36a";
-    g.fillRect(2218, 914, 22, 4);
-    g.fillStyle = "#a67c52";
-    g.fillRect(2220, 920, 18, 2);
-    g.strokeStyle = "#5c3d28";
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(2162, 820);
-    g.lineTo(2152, 798);
-    g.moveTo(2180, 820);
-    g.lineTo(2190, 798);
-    g.stroke();
+    drawProp(g, "farmGate");
   }
 
   function drawHarborApproach(g) {
@@ -1742,130 +1645,8 @@
   }
 
   function drawLuwan(g) {
-    const x = 2136;
-    const y = 1048;
-    const w = 128;
-    const h = 110;
-    g.fillStyle = "rgba(55, 36, 18, 0.3)";
-    g.beginPath();
-    g.ellipse(x + w / 2 + 12, y + h + 10, w * 0.7, 14, 0, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#cfc6b8";
-    g.fillRect(x + 8, y + h - 22, w - 10, 10);
-    g.fillStyle = "#b7b0a4";
-    g.fillRect(x + 16, y + h - 14, w - 26, 8);
-    g.fillStyle = "#a39c90";
-    g.fillRect(x + 26, y + h - 8, w - 46, 8);
-    g.fillStyle = "#efe6d4";
-    g.fillRect(x + 10, y + h - 22, w - 14, 3);
-    g.fillStyle = "#e7d3b0";
-    g.fillRect(x + 22, y + 46, w - 36, h - 68);
-    g.fillStyle = "rgba(120, 90, 55, 0.18)";
-    for (let i = 0; i < 5; i++) g.fillRect(x + 26, y + 52 + i * 8, w - 44, 1);
-    const cols = [8, 28, 48, 72, 92, 108];
-    cols.forEach(function (cx, i) {
-      barkPost(g, x + cx, y + 40 + (i > 2 ? -4 : 0), i === 0 || i === 5 ? 10 : 8, h - 62);
-    });
-    g.strokeStyle = "#8a4a32";
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(x + 18, y + 58);
-    g.lineTo(x + 48, y + 56);
-    g.moveTo(x + 18, y + 70);
-    g.lineTo(x + 48, y + 68);
-    g.moveTo(x + 80, y + 52);
-    g.lineTo(x + 108, y + 50);
-    g.moveTo(x + 80, y + 64);
-    g.lineTo(x + 108, y + 62);
-    g.stroke();
-    g.fillStyle = "#a67c52";
-    g.fillRect(x + 20, y + h - 40, 26, 5);
-    g.fillRect(x + 78, y + h - 44, 24, 5);
-    g.fillStyle = "#c17a45";
-    g.beginPath();
-    g.moveTo(x - 18, y + 52);
-    g.quadraticCurveTo(x + 8, y + 78, x + 24, y + 46);
-    g.lineTo(x + w / 2, y - 28);
-    g.lineTo(x + w - 18, y + 36);
-    g.quadraticCurveTo(x + w + 6, y + 70, x + w + 18, y + 34);
-    g.lineTo(x + w / 2, y - 8);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "#e0a060";
-    g.beginPath();
-    g.moveTo(x - 18, y + 52);
-    g.quadraticCurveTo(x + 10, y + 70, x + 22, y + 44);
-    g.lineTo(x + w / 2, y - 28);
-    g.lineTo(x + w / 2, y - 6);
-    g.lineTo(x + 16, y + 58);
-    g.closePath();
-    g.fill();
-    g.strokeStyle = "rgba(90, 48, 24, 0.4)";
-    g.lineWidth = 1;
-    for (let i = 1; i <= 7; i++) {
-      const t = i / 8;
-      g.beginPath();
-      g.moveTo(x - 10 + (w / 2 + 10) * t, y + 48 - 70 * t);
-      g.quadraticCurveTo(x + w * 0.35, y + 20 - 30 * t, x + w / 2, y - 24 + 16 * t);
-      g.stroke();
-      g.beginPath();
-      g.moveTo(x + w + 12 - (w / 2 + 12) * t, y + 32 - 52 * t);
-      g.quadraticCurveTo(x + w * 0.68, y + 18 - 20 * t, x + w / 2, y - 20 + 14 * t);
-      g.stroke();
-    }
-    g.strokeStyle = "#8d6b45";
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(x - 20, y + 54);
-    g.quadraticCurveTo(x + 12, y + 76, x + 26, y + 44);
-    g.lineTo(x + w / 2, y - 30);
-    g.lineTo(x + w - 16, y + 34);
-    g.quadraticCurveTo(x + w + 8, y + 68, x + w + 20, y + 32);
-    g.stroke();
-    const dx = 2210;
-    const dy = 1168;
-    g.fillStyle = "rgba(55, 36, 18, 0.25)";
-    g.beginPath();
-    g.ellipse(dx + 46, dy + 62, 40, 10, 0.1, 0, Math.PI * 2);
-    g.fill();
-    for (let i = 0; i < 5; i++) {
-      g.fillStyle = i % 2 ? "#d7b07a" : "#c49658";
-      g.fillRect(dx, dy + i * 12, 78, 10);
-      g.fillStyle = "rgba(255, 236, 200, 0.4)";
-      g.fillRect(dx, dy + i * 12, 78, 2);
-    }
-    barkPost(g, dx - 4, dy + 4, 8, 52);
-    barkPost(g, dx + 74, dy + 8, 8, 48);
-    g.strokeStyle = "#6a4632";
-    g.lineWidth = 1.4;
-    g.beginPath();
-    g.moveTo(dx + 2, dy + 10);
-    g.lineTo(dx + 2, dy + 52);
-    g.moveTo(dx + 76, dy + 12);
-    g.lineTo(dx + 76, dy + 50);
-    g.stroke();
-    g.strokeStyle = "#c4a36a";
-    g.lineWidth = 1;
-    g.setLineDash([2, 3]);
-    g.beginPath();
-    g.moveTo(dx + 6, dy + 16);
-    g.lineTo(dx + 6, dy + 48);
-    g.stroke();
-    g.setLineDash([]);
-    g.fillStyle = "#8d6b45";
-    g.beginPath();
-    g.ellipse(dx + 58, dy + 46, 14, 5, -0.35, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#a67c52";
-    g.beginPath();
-    g.ellipse(dx + 68, dy + 42, 7, 3, -0.4, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = "#5c3d28";
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.moveTo(dx + 48, dy + 40);
-    g.quadraticCurveTo(dx + 60, dy + 32, dx + 72, dy + 44);
-    g.stroke();
+    drawProp(g, "pavilion");
+    drawProp(g, "pier");
   }
 
   function drawBoardSign(post, text, sub) {
@@ -1906,11 +1687,31 @@
     }
   }
 
+  function drawFarmGateLabel(gate, locked) {
+    const box = PROP_ART.farmGate;
+    const x = box.x + box.w * 0.5;
+    const y = box.y + box.h * 0.33;
+    pen.font = "700 13px " + FONT;
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    pen.lineWidth = 3;
+    pen.strokeStyle = "rgba(255, 248, 236, 0.92)";
+    pen.strokeText(gate.name, x, y);
+    pen.fillStyle = "#4a3424";
+    pen.fillText(gate.name, x, y);
+    if (!locked) return;
+    const sub = "Lv." + gate.level + " 開放";
+    pen.font = "600 11px " + FONT;
+    pen.strokeText(sub, x, y + 16);
+    pen.fillText(sub, x, y + 16);
+  }
+
   function drawGateSigns() {
     const level = role ? levelOf() : 1;
     GATES.forEach(function (gate) {
       const locked = level < gate.level;
-      drawBoardSign(gate.post, gate.name, locked ? "Lv." + gate.level + " 開放" : "");
+      if (gate.id === "farm") drawFarmGateLabel(gate, locked);
+      else drawBoardSign(gate.post, gate.name, locked ? "Lv." + gate.level + " 開放" : "");
     });
   }
 
@@ -2529,6 +2330,13 @@
     CAR_SOLIDS.forEach(function (r) {
       pen.fillRect(r.x, r.y, r.w, r.h);
     });
+    pen.fillStyle = "#d28a3a";
+    PROP_SOLIDS.forEach(function (r) {
+      pen.fillRect(r.x, r.y, r.w, r.h);
+    });
+    GATES.forEach(function (gate) {
+      (gate.blocks || []).forEach(function (r) { pen.fillRect(r.x, r.y, r.w, r.h); });
+    });
     pen.fillStyle = "#2a9bb5";
     if (waterBits) {
       for (let i = 0; i < waterBits.length; i++) {
@@ -3081,6 +2889,7 @@
   }
 
   function tagLift(s) {
+    if (s && s.lift) return s.lift;
     if (!s || s.animal || s.facility === "chest" || s.facility === "fish" || s.facility === "sport" || s.facility === "draw" || s.facility === "tv" || s.facility === "sleep") return 46;
     return personTagLift();
   }
@@ -5704,8 +5513,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5.3";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5.3";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5.4";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5.4";
         document.getElementById("gender-pick").hidden = false;
       });
     });
@@ -8142,8 +7951,20 @@
   validate();
   healSpots();
   applyFont();
+  let propsBaked = false;
+  function propsReady() {
+    return ["farmGate", "pavilion", "pier"].every(function (key) {
+      return !!propImage(key);
+    });
+  }
+  function bakePropsWhenReady() {
+    if (propsBaked || !propsReady()) return;
+    propsBaked = true;
+    townLayer = null;
+  }
   if (window.HEAN_ART) {
     window.HEAN_ART.onReady = function () {
+      bakePropsWhenReady();
       if (!waterBits && backdropMode() === "map") {
         ensureWater();
         if (area === "town") buildNav();
@@ -8154,6 +7975,7 @@
       if (currentId && dialog && !dialog.hidden) paintDialogArt(currentId);
     };
   }
+  bakePropsWhenReady();
   area = "town";
   buildNav();
   SPOTS.forEach(function (s) {

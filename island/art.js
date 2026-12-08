@@ -47,14 +47,23 @@
     farm: make("scenes/farm.webp"),
     harbor: make("scenes/harbor-wide.webp")
   };
+  const props = {
+    farmGate: make("props/farm-gate.webp"),
+    pavilion: make("props/pavilion.webp"),
+    pier: make("props/pier.webp")
+  };
   start(scenes.home);
   start(scenes.map);
   start(scenes.farm);
   start(scenes.harbor);
+  start(props.farmGate);
+  start(props.pavilion);
+  start(props.pier);
   pending.push(scenes.town);
 
   window.HEAN_ASSETS = window.HEAN_ASSETS || {};
   window.HEAN_ASSETS.scenes = scenes;
+  window.HEAN_ASSETS.props = props;
   window.HEAN_ASSETS.full = {};
   window.HEAN_ASSETS.portraits = {};
 

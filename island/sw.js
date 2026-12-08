@@ -1,17 +1,17 @@
-const CACHE = "hean-island-4.5.3";
+const CACHE = "hean-island-4.5.4";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=4.5.3",
-  "./scenarios.js?v=4.5.3",
-  "./characters.js?v=4.5.3",
-  "./rooms.js?v=4.5.3",
-  "./art.js?v=4.5.3",
-  "./life.js?v=4.5.3",
-  "./issue.js?v=4.5.3",
-  "./learn.js?v=4.5.3",
-  "./cards.js?v=4.5.3",
-  "./game.js?v=4.5.3",
+  "./styles.css?v=4.5.4",
+  "./scenarios.js?v=4.5.4",
+  "./characters.js?v=4.5.4",
+  "./rooms.js?v=4.5.4",
+  "./art.js?v=4.5.4",
+  "./life.js?v=4.5.4",
+  "./issue.js?v=4.5.4",
+  "./learn.js?v=4.5.4",
+  "./cards.js?v=4.5.4",
+  "./game.js?v=4.5.4",
   "./manifest.json",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png"
