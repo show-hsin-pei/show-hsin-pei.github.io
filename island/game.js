@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = "4.5.5";
+  const VERSION = "4.5.6";
   const UPDATED = "2026年12月8日";
   const SAVE_VERSION = 2;
   const PEOPLE_KEY = "hean-village-people-v1";
@@ -713,7 +713,7 @@
       if (x < m + rad || y < m + rad || x > box.w - m - rad) return true;
       const doorHalf = area === "home" ? 90 : 48;
       if (y > box.h - m - rad && Math.abs(x - box.w / 2) > doorHalf) return true;
-      const rects = window.HEAN_ROOMS.blocks(area === "home" ? "home" : roomKind);
+      const rects = window.HEAN_ROOMS.blocks(area === "home" ? "home" : roomKind, roomName);
       for (let i = 0; i < rects.length; i++) {
         const r = rects[i];
         if (x > r.x - rad && x < r.x + r.w + rad && y > r.y - rad && y < r.y + r.h + rad) return true;
@@ -994,7 +994,7 @@
       const screen = window.HEAN_ROOMS.homeTv;
       return [
         { id: "home-tv", name: "電視", x: screen.x + screen.w / 2, y: screen.y + screen.h + 120, facility: "tv" },
-        { id: "home-sleep", name: "床", x: 70, y: 530, facility: "sleep" }
+        { id: "home-sleep", name: "床", x: 142, y: 590, facility: "sleep", lift: 36 }
       ];
     }
     const b = BUILDINGS.find(function (item) { return item.name === roomName; });
@@ -1005,15 +1005,15 @@
     const spots = ids.map(function (id, index) {
       return { id: id, x: 160 + (index % 3) * 160, y: 480 + Math.floor(index / 3) * 120 };
     });
-    if (b && b.card === "office" && !ids.length) spots.push({ id: "info-office", name: "櫃台", x: 150, y: 340, facility: "card" });
-    if (b && b.card && b.card !== "office") spots.push({ id: "info-" + (b.card === "center" ? "center" : b.card === "shop" ? "shop" : b.card === "zhou" ? "zhou" : b.card === "wu" ? "wu" : "center"), name: "說明", x: 150, y: 340, facility: "card" });
-    if (b && isWorkplace(b.name)) spots.push({ id: "punch", name: "打卡", x: 480, y: 400, facility: "punch" });
-    if (b && b.name === "超商") spots.push({ id: "shop-shelf", name: "貨架", x: 220, y: 460, facility: "shop" });
-    if (b && b.name === "寵物店") spots.push({ id: "pet-shelf", name: "用品", x: 220, y: 460, facility: "pet" });
+    if (b && b.card === "office" && !ids.length) spots.push({ id: "info-office", name: "櫃台", x: 150, y: 560, facility: "card" });
+    if (b && b.card && b.card !== "office") spots.push({ id: "info-" + (b.card === "center" ? "center" : b.card === "shop" ? "shop" : b.card === "zhou" ? "zhou" : b.card === "wu" ? "wu" : "center"), name: "說明", x: 150, y: 560, facility: "card" });
+    if (b && isWorkplace(b.name)) spots.push({ id: "punch", name: "打卡", x: 210, y: 258, facility: "punch", lift: 16 });
+    if (b && b.name === "超商") spots.push({ id: "shop-shelf", name: "貨架", x: 210, y: 258, facility: "shop", lift: 16 });
+    if (b && b.name === "寵物店") spots.push({ id: "pet-shelf", name: "用品", x: 210, y: 258, facility: "pet", lift: 16 });
     const cover = b && coverSoldHere(b.name);
-    if (cover) spots.push({ id: "cover-" + cover, name: "練習保單", x: 560, y: 400, facility: "cover", cover: cover });
-    if (b && (b.name === "暖禾人壽" || b.name === "石橋產物" || b.name === "澄川產物")) spots.push({ id: "hearing", name: "聽說法", x: 300, y: 520, facility: "hearing" });
-    if (b && b.name === "小鎮法院") spots.push({ id: "court", name: "宣判", x: 360, y: 480, facility: "court" });
+    if (cover) spots.push({ id: "cover-" + cover, name: "練習保單", x: 210, y: 258, facility: "cover", cover: cover, lift: 16 });
+    if (b && (b.name === "暖禾人壽" || b.name === "石橋產物" || b.name === "澄川產物")) spots.push({ id: "hearing", name: "聽說法", x: 300, y: 520, facility: "hearing", lift: 28 });
+    if (b && b.name === "小鎮法院") spots.push({ id: "court", name: "宣判", x: 360, y: 322, facility: "court", lift: 8 });
     return spots;
   }
 
@@ -1333,7 +1333,7 @@
       drawLandScene();
       if (showSolids) drawSceneSolids();
     } else {
-      window.HEAN_ROOMS.paint(pen, area === "home" ? "home" : roomKind, time);
+      window.HEAN_ROOMS.paint(pen, area === "home" ? "home" : roomKind, time, roomName);
       if (area === "home") {
         drawHomeTv();
         drawHomeStuff();
@@ -2989,6 +2989,18 @@
     if (knob) knob.style.transform = "translate(0px,0px)";
   }
 
+  function nudgeOutOfFurniture() {
+    if (area !== "home" && area !== "room") return;
+    if (!solidAt(player.x, player.y, 12)) return;
+    if (area === "home") {
+      player.x = 582;
+      player.y = 400;
+    } else {
+      player.x = 360;
+      player.y = 700;
+    }
+  }
+
   function setArea(next, x, y, kind, exit, name) {
     hideToast();
     clearMove();
@@ -3013,6 +3025,7 @@
     if (next === "room" || next === "home") markTutorial(1);
     if (next === "home") grantPlaceXp("家");
     if (next === "room" && name) grantPlaceXp(name);
+    nudgeOutOfFurniture();
     resize();
     GHOSTS.length = 0;
     pullAvatars();
@@ -3120,7 +3133,7 @@
       triggerArmed = false;
       fadeSwap(function () {
         if (hit.kind === "home") setArea("home", 582, 400);
-        else setArea("room", 480, 520, hit.kind, { x: door.x, y: door.y + 78 }, hit.name);
+        else setArea("room", 360, 700, hit.kind, { x: door.x, y: door.y + 78 }, hit.name);
       });
       return;
     }
@@ -5513,8 +5526,8 @@
         pendingRole = btn.getAttribute("data-role");
         document.getElementById("gender-role").textContent = ROLE_NAME[pendingRole];
         const base = pendingRole === "agent" ? "agent" : pendingRole === "broker" ? "broker" : "client";
-        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5.5";
-        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5.5";
+        document.getElementById("gender-art-m").src = "assets/characters/" + base + "_m.webp?v=4.5.6";
+        document.getElementById("gender-art-f").src = "assets/characters/" + base + "_f.webp?v=4.5.6";
         document.getElementById("gender-pick").hidden = false;
       });
     });

@@ -24,17 +24,21 @@
     ctx.closePath();
   }
 
-  function blocks(kind) {
+  function blocks(kind, name) {
     if (kind === "home") {
       return [
         { x: 8, y: 300, w: 100, h: 200 },
         { x: 478, y: 232, w: 196, h: 48 },
-        { x: 40, y: 648, w: 160, h: 58 }
+        { x: 40, y: 648, w: 160, h: 58 },
+        { x: 48, y: 500, w: 190, h: 116 }
       ];
     }
-    return [
-      { x: 36, y: 228, w: 230, h: 64 }
+    const list = [
+      { x: 36, y: 228, w: 230, h: 64 },
+      { x: 124, y: 314, w: 52, h: 40 }
     ];
+    if (name === "小鎮法院") list.push({ x: 230, y: 300, w: 260, h: 72 });
+    return list;
   }
 
   function woodFloor(ctx, x, y, w, h) {
@@ -324,6 +328,7 @@
     ctx.fillStyle = "#f7f1e6";
     ctx.fillRect(30, 328, 46, 22);
     euroRug(ctx, 188, 400, 340, 150);
+    bed(ctx, 48, 500);
     lowTable(ctx, 42, 650);
     frontalTv(ctx, homeTv);
     doormat(ctx, (w - 92) / 2, h - 132);
@@ -348,22 +353,39 @@
     return now * 36;
   }
 
-  function paintInterior(ctx, kind) {
+  function paintInterior(ctx, kind, name) {
     const w = ROOM.w;
     const h = ROOM.h;
     const look = {
       clinic: ["#f7f3ea", "藥櫃"],
       tea: ["#f3e6cf", "茶桌"],
       garage: ["#d7d2c8", "工具"],
-      stall: ["#f3e6cf", "文件"]
+      stall: ["#f3e6cf", "貨架"]
     }[kind] || ["#f6f1e6", "桌子"];
     paintShell(ctx, w, h);
     curtains(ctx, 46, 164, 150, 74);
     clock(ctx, 620, 198);
     counter(ctx, 40, 236, look[0], look[1]);
+    if (name === "小鎮法院") bench(ctx, 230, 300);
     euroRug(ctx, 210, 420, 300, 130);
     stool(ctx, 150, 330);
     doormat(ctx, (w - 92) / 2, h - 132);
+  }
+
+  function bench(ctx, x, y) {
+    roundRect(ctx, x, y, 260, 72, 8);
+    ctx.fillStyle = "#8d5a3a";
+    ctx.fill();
+    roundRect(ctx, x + 10, y + 10, 240, 28, 6);
+    ctx.fillStyle = "#f6f1e6";
+    ctx.fill();
+    ctx.fillStyle = "#5c4636";
+    ctx.font = "600 15px \"Noto Sans TC\", \"Microsoft JhengHei\", \"WenQuanYi Micro Hei\", sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("法檯", x + 130, y + 30);
+    ctx.fillStyle = "#6a4632";
+    ctx.fillRect(x + 18, y + 48, 16, 18);
+    ctx.fillRect(x + 226, y + 48, 16, 18);
   }
 
   function counter(ctx, x, y, color, label) {
@@ -389,9 +411,9 @@
     ctx.fillRect(x + 9, y + 4, 5, 16);
   }
 
-  function paint(ctx, kind, now) {
+  function paint(ctx, kind, now, name) {
     if (kind === "home") paintHome(ctx, now || 0);
-    else paintInterior(ctx, kind);
+    else paintInterior(ctx, kind, name);
   }
 
   window.HEAN_ROOMS = { ROOM: ROOM, HOME: HOME, homeTv: homeTv, blocks: blocks, paint: paint };
