@@ -1,4 +1,23 @@
 (function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById("theme-toggle");
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var applyTheme = function (theme) {
+    var dark = theme === "dark";
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    if (toggle) {
+      toggle.textContent = dark ? "淺色模式" : "深色模式";
+      toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    }
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#1b1815" : "#f6f2ec");
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+  };
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+  }
+
   var header = document.querySelector(".top");
   var onScroll = function () {
     if (!header) return;

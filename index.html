@@ -3,10 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>document.documentElement.classList.add("js");</script>
   <title>許欣霈 Show｜富邦人壽・藝世錄團隊</title>
   <meta name="description" content="許欣霈 Show・御井秀，富邦人壽業務襄理、藝世錄團隊長。將您的財富，視為我最重視的承諾。">
   <meta name="theme-color" content="#f6f2ec">
+  <script>
+    document.documentElement.classList.add("js");
+    (function () {
+      var theme = "light";
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "dark" || saved === "light") theme = saved;
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#1b1815" : "#f6f2ec");
+    })();
+  </script>
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-title" content="許欣霈 Show">
   <link rel="canonical" href="https://show-hsin-pei.github.io/">
@@ -58,11 +70,23 @@
       <img src="logo.png" alt="" width="738" height="840">
       <span>許欣霈 Show</span>
     </a>
-    <nav class="nav" aria-label="頁面章節">
-      <a href="#story">我的故事</a>
-      <a href="#team">團隊</a>
-      <a href="#contact">聯絡我</a>
-    </nav>
+    <div class="top-end">
+      <nav class="nav" aria-label="頁面章節">
+        <a href="#story">我的故事</a>
+        <a href="#team">團隊</a>
+        <a href="#contact">聯絡我</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">深色模式</button>
+    </div>
+    <script>
+      (function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        var btn = document.getElementById("theme-toggle");
+        if (!btn) return;
+        btn.textContent = dark ? "淺色模式" : "深色模式";
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+      })();
+    </script>
   </header>
 
   <main id="main">
